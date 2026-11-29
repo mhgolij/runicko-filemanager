@@ -1,0 +1,86 @@
+@import 'tailwindcss/theme.css';
+@import 'tw-animate-css';
+
+@custom-variant dark (&:where([data-rfm-theme=dark], [data-rfm-theme=dark] *));
+
+@theme inline {
+  --color-background: var(--rfm-background, var(--rfm-default-background, #fff));
+  --color-foreground: var(--rfm-foreground, var(--rfm-default-foreground, #182230));
+  --color-border: var(--rfm-border, var(--rfm-default-border, #d9e0e8));
+  --color-input: var(--rfm-border, var(--rfm-default-border, #d9e0e8));
+  --color-ring: var(--rfm-primary, var(--rfm-default-primary, #185cbd));
+  --color-primary: var(--rfm-primary, var(--rfm-default-primary, #185cbd));
+  --color-primary-foreground: var(--rfm-primary-foreground, var(--rfm-default-primary-foreground, #fff));
+  --color-secondary: var(--rfm-muted, var(--rfm-default-muted, #eef2f6));
+  --color-secondary-foreground: var(--rfm-foreground, var(--rfm-default-foreground, #182230));
+  --color-muted: var(--rfm-muted, var(--rfm-default-muted, #eef2f6));
+  --color-muted-foreground: var(--rfm-muted-foreground, var(--rfm-default-muted-foreground, #526176));
+  --color-accent: var(--rfm-muted, var(--rfm-default-muted, #eef2f6));
+  --color-accent-foreground: var(--rfm-foreground, var(--rfm-default-foreground, #182230));
+  --color-card: var(--rfm-background, var(--rfm-default-background, #fff));
+  --color-popover: var(--rfm-background, var(--rfm-default-background, #fff));
+  --color-destructive: var(--rfm-destructive, var(--rfm-default-destructive, #b42318));
+  --color-destructive-foreground: var(--rfm-destructive-foreground, var(--rfm-default-destructive-foreground, #fff));
+  --color-overlay: var(--rfm-overlay, var(--rfm-default-overlay, rgb(0 0 0 / 30%)));
+}
+
+@scope (.react-file-manager) {
+  :scope {
+    color: var(--rfm-foreground, var(--rfm-default-foreground, #182230));
+    color-scheme: light;
+  }
+
+  :scope[data-rfm-theme=dark] {
+    color-scheme: dark;
+    --rfm-default-background: #111827;
+    --rfm-default-foreground: #f1f5f9;
+    --rfm-default-border: #3f5066;
+    --rfm-default-primary: #8abaff;
+    --rfm-default-primary-foreground: #101b30;
+    --rfm-default-muted: #263449;
+    --rfm-default-muted-foreground: #bbc8d9;
+    --rfm-default-destructive: #fb8a83;
+    --rfm-default-destructive-foreground: #301310;
+    --rfm-default-overlay: rgb(0 0 0 / 65%);
+    --rfm-default-primary-soft: #182e4a;
+    --rfm-default-primary-border: #355c90;
+    --rfm-default-destructive-soft: #421e23;
+    --rfm-default-destructive-border: #84434b;
+    --rfm-default-success-soft: #143726;
+    --rfm-default-success-border: #32704f;
+    --rfm-default-info-soft: #2e2349;
+    --rfm-default-info-border: #5d498a;
+    --rfm-default-warning-soft: #3b2e13;
+    --rfm-default-warning-border: #735e31;
+  }
+
+  *, ::before, ::after {
+    box-sizing: border-box;
+    border: 0 solid;
+  }
+
+  button, input, select {
+    color: inherit;
+    font: inherit;
+  }
+
+  button, input {
+    padding: 0;
+    background: transparent;
+  }
+
+  button:disabled {
+    cursor: default;
+  }
+
+  h2, p {
+    margin: 0;
+  }
+
+  img {
+    display: block;
+    max-width: 100%;
+  }
+
+  @tailwind utilities;
+}

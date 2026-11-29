@@ -1,0 +1,65 @@
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import { skipToken, useQuery, useQueryClient } from '@tanstack/react-query'
+import type { FileManagerAdapter } from '../../api/filemanager.api.js'
+import { isLfmFolder, lfmBreadcrumbs } from '../../lib/filemanager/items.js'
+import type { LfmItem, LfmSort, LfmType, LfmView } from '../../lib/filemanager/types.js'
+
+interface ListingOptions {
+  type: LfmType
+  disk: string
+  workingDir: string
+  canBrowse: boolean
+  fetchItems: FileManagerAdapter['fetchLfmItems']
+}
+
+const EMPTY_ITEMS: LfmItem[] = []
+
+export function useFileBrowserListing({ type, disk, workingDir, canBrowse, fetchItems }: ListingOptions) {
+  const queryClient = useQueryClient()
+  const [rootDir, setRootDir] = useState<string | null>(null)
+  const [page, setPage] = useState(1)
+  const [sort, setSort] = useState<LfmSort>('alphabetic')
+  const [view, setView] = useState<LfmView>('grid')
+  const [keyword, setKeyword] = useState('')
+  const [appliedKeyword, setAppliedKeyword] = useState('')
+
+  const queryKey = ['admin-lfm', disk, type, workingDir, page, sort, view, appliedKeyword] as const
+
+  const listQuery = useQuery({
+    queryKey,
+    queryFn: canBrowse ? () =>
+      fetchItems({
+        type,
+        disk,
+        workingDir: workingDir || undefined,
+        page,
+        sort,
+        view,
+        keyword: appliedKeyword,
+      }) : skipToken,
+  })
+
+  useEffect(() => {
+    if (!workingDir && listQuery.data) setRootDir(listQuery.data.working_dir || '/')
+  }, [workingDir, listQuery.data])
+
+  const items = listQuery.data?.items ?? EMPTY_ITEMS
+  const paginator = listQuery.data?.paginator
+  const currentDir = listQuery.data?.working_dir || workingDir
+  const crumbs = useMemo(() => lfmBreadcrumbs(currentDir), [currentDir])
+  const folders = useMemo(() => items.filter((item) => isLfmFolder(item)), [items])
+
+  const invalidate = useCallback(() => {
+    void queryClient.invalidateQueries({ queryKey: ['admin-lfm', disk] })
+  }, [queryClient, disk])
+
+  const lastPage = paginator
+    ? Math.max(1, Math.ceil(paginator.total / Math.max(1, paginator.per_page)))
+    : 1
+
+  return {
+    listQuery, items, folders, crumbs, paginator, lastPage, rootDir, currentDir,
+    page, setPage, sort, setSort, view, setView,
+    keyword, setKeyword, setAppliedKeyword, invalidate,
+  }
+}
