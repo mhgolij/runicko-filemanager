@@ -1,9 +1,10 @@
 import { createServer } from 'node:http'
 import { readFile } from 'node:fs/promises'
+import { fileURLToPath } from 'node:url'
 import { build } from 'esbuild'
 
 const { outputFiles } = await build({
-  entryPoints: [new URL('../demo/main.jsx', import.meta.url).pathname],
+  entryPoints: [fileURLToPath(new URL('../demo/main.jsx', import.meta.url))],
   bundle: true,
   write: false,
   jsx: 'automatic',
