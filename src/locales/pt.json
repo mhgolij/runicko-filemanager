@@ -49,6 +49,8 @@
   "deleting": "Excluindo…",
   "deleteTitle": "Excluir os itens selecionados?",
   "irreversible": "Esta ação não pode ser desfeita.",
+  "selectAll": "Selecionar tudo",
+  "selectPage": "Selecionar tudo nesta página",
   "selectHint": "Toque para selecionar ou desmarcar",
   "rename": "Renomear",
   "move": "Mover",

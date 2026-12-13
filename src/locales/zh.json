@@ -49,6 +49,8 @@
   "deleting": "正在删除…",
   "deleteTitle": "删除选中的项目吗？",
   "irreversible": "此操作无法撤销。",
+  "selectAll": "全选",
+  "selectPage": "全选本页",
   "selectHint": "轻触以选中或取消选中",
   "rename": "重命名",
   "move": "移动",

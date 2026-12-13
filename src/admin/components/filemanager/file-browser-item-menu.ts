@@ -21,7 +21,7 @@ interface ItemMenuOptions {
   setFlash: (message: string) => void
   setPanel: (panel: FileBrowserPanel) => void
   download: (items: LfmItem[]) => void
-  beginRename: (item: LfmItem) => void
+  beginRename: (items: LfmItem[]) => void
   beginMove: (names: string[]) => void
   beginDelete: (names: string[]) => void
 }
@@ -45,24 +45,12 @@ export function buildItemMenu({
       onSelect: () => goTo(item.url),
     })
   } else if (!folder) {
-    if (canOperate(mode === 'picker' ? 'pick' : 'view')) items.push({
+    if (mode === 'picker' && canOperate('pick')) items.push({
       id: 'open',
-      label: mode === 'picker' ? t('selectFile') : t('view'),
-      icon: mode === 'picker' ? 'check' : 'eye',
+      label: t('selectFile'),
+      icon: 'check',
       onSelect: () => openItem(item),
     })
-    if (mode !== 'picker' && canOperate('copyPath')) {
-      items.push({
-        id: 'copy',
-        label: t('copyPath'),
-        icon: 'copy',
-        onSelect: () => {
-          if (!canOperate('copyPath')) return
-          void navigator.clipboard.writeText(resolveLfmMediaUrl(item.url))
-          setFlash(t('pathCopied'))
-        },
-      })
-    }
   }
 
   if (!folder && !multi && canOperate('view')) items.push({
@@ -71,42 +59,60 @@ export function buildItemMenu({
     icon: 'eye',
     onSelect: () => setPanel({ kind: 'preview', item }),
   })
-  if (!multi && canOperate('properties')) items.push({
-    id: 'properties',
-    label: t('properties'),
-    onSelect: () => setPanel({ kind: 'properties', item }),
-  })
+  if (!folder && mode !== 'picker' && canOperate('copyPath')) {
+    items.push({
+      id: 'copy',
+      separatorBefore: items.length > 0,
+      label: t('copyPath'),
+      icon: 'link',
+      onSelect: () => {
+        if (!canOperate('copyPath')) return
+        void navigator.clipboard.writeText(resolveLfmMediaUrl(item.url))
+        setFlash(t('pathCopied'))
+      },
+    })
+  }
   if (canOperate('download') && (canDownloadItems || (!folder && !multi))) items.push({
     id: 'download',
+    separatorBefore: items.length > 0 && items.at(-1)?.id !== 'copy',
     label: t(multi || folder ? 'downloadZip' : 'download'),
+    icon: 'download',
     disabled: isDownloading,
     onSelect: () => download(targetItems),
   })
-  if (mode === 'page' && canCopyItems && canOperate('copy')) items.push({
+  if (!multi && canOperate('properties')) items.push({
+    id: 'properties',
+    separatorBefore: items.length > 0,
+    label: t('properties'),
+    icon: 'information-2',
+    onSelect: () => setPanel({ kind: 'properties', item }),
+  })
+
+  const quick: AdminContextMenuItem[] = []
+  if (mode === 'page' && canCopyItems && canOperate('copy')) quick.push({
     id: 'copyItems',
     label: t('copyFiles'),
+    icon: 'copy',
     onSelect: () => setPanel({ kind: 'copy', items: targetItems }),
   })
 
-  if (!multi && canOperate('rename')) {
-    items.push({
-      id: 'rename',
-      label: t('rename'),
-      icon: 'pencil',
-      separatorBefore: true,
-      onSelect: () => beginRename(item),
-    })
-  }
-
-  if (canOperate('move')) items.push({
+  if (canOperate('move')) quick.push({
     id: 'move',
     label: multi ? t('moveItems', { count: targets.length }) : t('move'),
-    icon: 'exit-right-corner',
-    separatorBefore: multi,
+    icon: 'scissors',
     onSelect: () => beginMove(targets),
   })
 
-  if (canOperate('delete')) items.push({
+  if (canOperate('rename')) {
+    quick.push({
+      id: 'rename',
+      label: t('rename'),
+      icon: 'pencil',
+      onSelect: () => beginRename(targetItems),
+    })
+  }
+
+  if (canOperate('delete')) quick.push({
     id: 'delete',
     label: multi ? t('deleteItems', { count: targets.length }) : t('delete'),
     icon: 'trash',
@@ -114,5 +120,5 @@ export function buildItemMenu({
     onSelect: () => beginDelete(targets),
   })
 
-  return items
+  return [...quick.map(item => ({ ...item, quick: true })), ...items]
 }

@@ -221,12 +221,8 @@ export function FileBrowserToolbar({ controller }: FileBrowserToolbarProps) {
             size="sm"
             variant="outline"
             className="hidden sm:inline-flex"
-            disabled={selected.length !== 1}
-            onClick={() => {
-              const target = selectedItems[0]
-              if (!target) return
-              beginRename(target)
-            }}
+            disabled={!selectedItems.length}
+            onClick={() => beginRename(selectedItems)}
           >
             <FileManagerIcon icon="pencil" className="text-base" />
             {t('rename')}

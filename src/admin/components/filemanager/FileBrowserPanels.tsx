@@ -13,6 +13,7 @@ import { safeFileUrl } from './safe-file-url.js'
 import type { FileBrowserSessionController } from './useFileBrowserSession.js'
 
 type ExtraActionsController = Pick<FileBrowserSessionController,
+  'canSelect' | 'selectionMode' | 'setSelectionMode' | 'setSelected' | 'items' | 'lastPage' |
   'selectedItems' | 'canOperate' | 'setPanel' | 'downloadMutation' | 'mode'>
 type ItemDetailsController = Pick<FileBrowserSessionController, 'currentLocation'>
 type CopyController = Pick<FileBrowserSessionController,
@@ -27,7 +28,9 @@ type PanelsController = Pick<FileBrowserSessionController, 'panel' | 'canOperate
 export function FileBrowserExtraActions({ controller }: { controller: ExtraActionsController }) {
   const adapter = useFileManagerAdapter()
   const { t } = useFileManagerConfig()
-  const { selectedItems, canOperate, setPanel, downloadMutation } = controller
+  const { selectedItems, canOperate, setPanel, downloadMutation, items, canSelect,
+    selectionMode, setSelectionMode, setSelected, lastPage } = controller
+  const allSelected = items.length > 0 && selectedItems.length === items.length
 
   return (
     <div className="flex flex-wrap gap-2">
@@ -43,6 +46,29 @@ export function FileBrowserExtraActions({ controller }: { controller: ExtraActio
       {adapter.downloadLfmItems && selectedItems.length > 1 && canOperate('download') && (
         <Button size="sm" variant="outline" disabled={downloadMutation.isPending}
           onClick={() => downloadMutation.mutate(selectedItems)}>{t('downloadZip')}</Button>
+      )}
+      {canSelect && items.length > 0 && (selectionMode || selectedItems.length > 0) && (
+        <div className="ms-auto inline-flex items-center gap-3 rounded-lg bg-primary/10 px-3 text-xs font-medium text-primary">
+          <span role="status" className="tabular-nums">
+            {t('selectedItems', { count: selectedItems.length })}
+          </span>
+          <label className="flex min-h-9 cursor-pointer items-center gap-2">
+            <input
+              type="checkbox"
+              className="size-4 cursor-pointer accent-primary"
+              checked={allSelected}
+              ref={input => {
+                if (input) input.indeterminate = selectedItems.length > 0 && !allSelected
+              }}
+              onChange={event => {
+                const checked = event.currentTarget.checked
+                setSelected(checked ? items.map(item => item.name) : [])
+                setSelectionMode(checked)
+              }}
+            />
+            {t(lastPage > 1 ? 'selectPage' : 'selectAll')}
+          </label>
+        </div>
       )}
     </div>
   )

@@ -49,6 +49,8 @@
   "deleting": "Deleting…",
   "deleteTitle": "Delete selected items?",
   "irreversible": "This action cannot be undone.",
+  "selectAll": "Select all",
+  "selectPage": "Select all on this page",
   "selectHint": "Tap to add or remove from selection",
   "rename": "Rename",
   "move": "Move",

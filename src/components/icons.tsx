@@ -1,7 +1,7 @@
 import {
-  ArrowRight, ArrowUpDown, Check, Cloud, CloudUpload, Copy, Eye, FileText,
-  FileUp, Folder, Info, LayoutGrid, List, LogOut, Pencil, Plus, RefreshCw,
-  Search, SquareCheck, Trash2, X,
+  ArrowRight, ArrowUpDown, Check, Cloud, CloudUpload, Copy, Download, Eye, FileText,
+  FileUp, Folder, Info, LayoutGrid, Link, List, LogOut, Pencil, Plus, RefreshCw,
+  Scissors, Search, SquareCheck, Trash2, X,
 } from 'lucide-react'
 import { cn } from '../lib/utils.js'
 
@@ -16,15 +16,18 @@ const icons = new Map([
   ['copy', Copy],
   ['cross', X],
   ['document', FileText],
+  ['download', Download],
   ['exit-right-corner', LogOut],
   ['eye', Eye],
   ['file-up', FileUp],
   ['folder', Folder],
   ['information-2', Info],
+  ['link', Link],
   ['magnifier', Search],
   ['pencil', Pencil],
   ['plus', Plus],
   ['row-horizontal', List],
+  ['scissors', Scissors],
   ['sort', ArrowUpDown],
   ['trash', Trash2],
 ])

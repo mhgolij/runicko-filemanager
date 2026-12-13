@@ -1,3 +1,4 @@
+import { splitName } from './batch-rename.js'
 import { useFileBrowserListing } from './useFileBrowserListing.js'
 import { emitFileBrowserPicks } from './emit-file-browser-picks.js'
 import { safeFileUrl } from './safe-file-url.js'
@@ -61,7 +62,7 @@ export function useFileBrowserSession({
   const [folderName, setFolderName] = useState('')
   const [renameOpen, setRenameOpen] = useState(false)
   const [renameValue, setRenameValue] = useState('')
-  const [renameTarget, setRenameTarget] = useState<LfmItem | null>(null)
+  const [renameTargets, setRenameTargets] = useState<LfmItem[]>([])
   const [deleteOpen, setDeleteOpen] = useState(false)
   const [moveOpen, setMoveOpen] = useState(false)
   const [moveTarget, setMoveTarget] = useState('')
@@ -173,7 +174,7 @@ export function useFileBrowserSession({
   const { folderMutation, renameMutation, deleteMutation, moveMutation } = useFileBrowserMutations({
     location: currentLocation,
     folderName,
-    renameName: renameTarget?.name,
+    renameTargets,
     renameValue,
     moveTarget,
     selected,
@@ -188,7 +189,7 @@ export function useFileBrowserSession({
     },
     onRenamed: () => {
       setRenameOpen(false)
-      setRenameTarget(null)
+      setRenameTargets([])
     },
     onDeleted: () => setDeleteOpen(false),
     onMoved: () => {
@@ -274,10 +275,12 @@ export function useFileBrowserSession({
     void emitPicks(multiple ? fileItems : fileItems.slice(0, 1))
   }
 
-  const beginRename = (item: LfmItem) => {
+  const beginRename = (targets: LfmItem[]) => {
+    const item = targets[0]
+    if (!item || renameMutation.isPending) return
     if (!canOperate('rename')) return
-    setRenameTarget(item)
-    setRenameValue(item.name)
+    setRenameTargets(targets)
+    setRenameValue(targets.length > 1 ? splitName(item).base : item.name)
     setRenameOpen(true)
   }
 
@@ -413,6 +416,7 @@ export function useFileBrowserSession({
     setFolderOpen,
     folderName,
     setFolderName,
+    renameTargets,
     renameOpen,
     setRenameOpen,
     renameValue,

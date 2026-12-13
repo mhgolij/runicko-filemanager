@@ -2,6 +2,7 @@ export type AdminContextMenuItem = {
   id: string
   label: string
   icon?: string
+  quick?: boolean
   danger?: boolean
   disabled?: boolean
   separatorBefore?: boolean

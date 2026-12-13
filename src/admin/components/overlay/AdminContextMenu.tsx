@@ -29,7 +29,7 @@ export function AdminContextMenu({ menu, onClose }: AdminContextMenuProps) {
       x = Math.min(menu.x - rect.width, window.innerWidth - rect.width - pad)
     }
     setCoords({ x, y })
-  }, [menu])
+  }, [menu, direction])
 
   useEffect(() => {
     if (!menu) return
@@ -41,7 +41,9 @@ export function AdminContextMenu({ menu, onClose }: AdminContextMenuProps) {
       if (ref.current?.contains(target)) return
       onClose()
     }
-    const onScroll = () => onClose()
+    const onScroll = (event: Event) => {
+      if (event.target !== ref.current) onClose()
+    }
     window.addEventListener('keydown', onKey)
     window.addEventListener('mousedown', onPointer)
     window.addEventListener('touchstart', onPointer, { passive: true })
@@ -56,39 +58,56 @@ export function AdminContextMenu({ menu, onClose }: AdminContextMenuProps) {
 
   if (!menu || typeof document === 'undefined') return null
 
+  const quick = menu.items.filter(item => item.quick)
+  const rows = menu.items.filter(item => !item.quick)
+  const renderButton = (item: typeof rows[number]) => (
+    <button
+      type="button"
+      role="menuitem"
+      key={item.id}
+      aria-label={item.quick ? item.label : undefined}
+      title={item.quick ? item.label : undefined}
+      disabled={item.disabled}
+      className={cn(
+        'flex items-center rounded-md transition-colors focus-visible:bg-muted',
+        item.quick
+          ? 'min-w-0 flex-1 justify-center py-2.5'
+          : 'w-full gap-3 px-3 py-2 text-start text-sm',
+        'hover:bg-muted disabled:pointer-events-none disabled:opacity-40',
+        item.danger ? 'text-destructive hover:bg-destructive/10' : 'text-foreground',
+      )}
+      onClick={() => {
+        if (item.disabled) return
+        item.onSelect()
+        onClose()
+      }}
+    >
+      {item.icon ? (
+        <FileManagerIcon icon={item.icon} className="text-base opacity-80" />
+      ) : null}
+      {!item.quick && <span>{item.label}</span>}
+    </button>
+  )
+
   return createPortal(
     <div
       ref={ref}
       {...themeProps} role="menu" dir={direction} lang={language}
       className={cn(
-        'react-file-manager fixed z-[80] min-w-[12rem] overflow-hidden rounded-xl border border-border bg-background py-1 shadow-lg',
+        'react-file-manager fixed z-[80] min-w-[14rem] max-w-[calc(100vw-1rem)] max-h-[calc(100dvh-1rem)] overflow-y-auto rounded-xl border border-border bg-background/95 p-1 shadow-xl backdrop-blur-xl',
         'animate-in fade-in-0 zoom-in-95',
       )}
       style={{ left: coords.x, top: coords.y }}
     >
-      {menu.items.map((item) => (
+      {quick.length > 0 && (
+        <div className={cn('flex gap-1', rows.length > 0 && 'mb-1 border-b border-border pb-1')}>
+          {quick.map(renderButton)}
+        </div>
+      )}
+      {rows.map((item, index) => (
         <div key={item.id}>
-          {item.separatorBefore ? <div className="my-1 border-t border-border" /> : null}
-          <button
-            type="button"
-            role="menuitem"
-            disabled={item.disabled}
-            className={cn(
-              'flex w-full items-center gap-2 px-3 py-2 text-start text-sm transition-colors',
-              'hover:bg-muted disabled:pointer-events-none disabled:opacity-40',
-              item.danger ? 'text-destructive hover:bg-destructive/10' : 'text-foreground',
-            )}
-            onClick={() => {
-              if (item.disabled) return
-              item.onSelect()
-              onClose()
-            }}
-          >
-            {item.icon ? (
-              <FileManagerIcon icon={item.icon} className="text-base opacity-80" />
-            ) : null}
-            <span>{item.label}</span>
-          </button>
+          {index > 0 && item.separatorBefore && <div className="my-1 border-t border-border" />}
+          {renderButton(item)}
         </div>
       ))}
     </div>,

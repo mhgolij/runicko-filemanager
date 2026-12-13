@@ -49,6 +49,8 @@
   "deleting": "Wird gelöscht…",
   "deleteTitle": "Ausgewählte Elemente löschen?",
   "irreversible": "Diese Aktion kann nicht rückgängig gemacht werden.",
+  "selectAll": "Alle auswählen",
+  "selectPage": "Alle auf dieser Seite auswählen",
   "selectHint": "Zum Aus- oder Abwählen tippen",
   "rename": "Umbenennen",
   "move": "Verschieben",

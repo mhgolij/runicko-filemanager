@@ -1,3 +1,4 @@
+import { planRename } from './batch-rename.js'
 import { useFileManagerConfig } from '../../../provider.js'
 import { AdminDeleteModal } from '../overlay/AdminDeleteModal.js'
 import { AdminContextMenu } from '../overlay/AdminContextMenu.js'
@@ -24,6 +25,8 @@ interface FileBrowserDialogsProps {
     | 'setFolderOpen'
     | 'folderName'
     | 'setFolderName'
+    | 'items'
+    | 'renameTargets'
     | 'renameOpen'
     | 'setRenameOpen'
     | 'renameValue'
@@ -56,6 +59,8 @@ export function FileBrowserDialogs({ controller }: FileBrowserDialogsProps) {
     setFolderOpen,
     folderName,
     setFolderName,
+    items,
+    renameTargets,
     renameOpen,
     setRenameOpen,
     renameValue,
@@ -105,19 +110,29 @@ export function FileBrowserDialogs({ controller }: FileBrowserDialogsProps) {
 
       <AdminModal
         open={canRename && renameOpen}
-        onOpenChange={setRenameOpen}
+        onOpenChange={open => { if (!renameMutation.isPending) setRenameOpen(open) }}
         label={t('rename')}
         className="max-w-md p-5"
       >
-        <Dialog.Title className="mb-1 text-base font-semibold">{t('rename')}</Dialog.Title>
+        <Dialog.Title className="mb-1 text-base font-semibold">
+          {t('rename')} {renameTargets.length > 1 && ('(' + renameTargets.length + ')')}
+        </Dialog.Title>
+        {renameTargets.length > 1 && renameValue.trim() && (
+          <div dir="ltr" className="text-sm text-muted-foreground break-all">
+            {planRename(renameTargets.slice(0, 2), renameValue.trim(), items.map(item => item.name))
+              .map(change => <div key={change.file}>{change.newName}</div>)}
+            {renameTargets.length > 2 && '…'}
+          </div>
+        )}
         <Input
+          disabled={renameMutation.isPending}
           value={renameValue}
           onChange={(event) => setRenameValue(event.target.value)}
           dir="ltr"
           className="mt-3 mb-4"
         />
         <div className="flex justify-end gap-2">
-          <AdminCancelButton onClick={() => setRenameOpen(false)} />
+          <AdminCancelButton disabled={renameMutation.isPending} onClick={() => setRenameOpen(false)} />
           <AdminSaveButton
             type="button"
             pending={renameMutation.isPending}

@@ -49,6 +49,8 @@
   "deleting": "Siliniyor…",
   "deleteTitle": "Seçili öğeler silinsin mi?",
   "irreversible": "Bu işlem geri alınamaz.",
+  "selectAll": "Tümünü seç",
+  "selectPage": "Bu sayfadakilerin tümünü seç",
   "selectHint": "Seçmek veya seçimi kaldırmak için dokunun",
   "rename": "Yeniden adlandır",
   "move": "Taşı",
