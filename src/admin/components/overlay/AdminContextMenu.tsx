@@ -97,7 +97,7 @@ export function AdminContextMenu({ menu, onClose }: AdminContextMenuProps) {
         'react-file-manager fixed z-[80] min-w-[14rem] max-w-[calc(100vw-1rem)] max-h-[calc(100dvh-1rem)] overflow-y-auto rounded-xl border border-border bg-background/95 p-1 shadow-xl backdrop-blur-xl',
         'animate-in fade-in-0 zoom-in-95',
       )}
-      style={{ left: coords.x, top: coords.y }}
+      style={{ ...themeProps.style, left: coords.x, top: coords.y }}
     >
       {quick.length > 0 && (
         <div className={cn('flex gap-1', rows.length > 0 && 'mb-1 border-b border-border pb-1')}>

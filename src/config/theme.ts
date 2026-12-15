@@ -25,11 +25,13 @@ const colorVariables = {
 
 export interface FileManagerTheme {
   appearance?: 'light' | 'dark'
+  fontFamily?: CSSProperties['fontFamily']
   colors?: Partial<Record<keyof typeof colorVariables, string>>
 }
 
-export function createThemeProps(appearance: FileManagerTheme['appearance'], colors?: FileManagerTheme['colors']) {
+export function createThemeProps({ appearance, colors, fontFamily }: FileManagerTheme = {}) {
   const style: CSSProperties & Record<string, string> = {}
+  if (fontFamily !== undefined) style.fontFamily = fontFamily
   for (const name of Object.keys(colorVariables) as (keyof typeof colorVariables)[]) {
     const value = colors?.[name]
     if (value !== undefined) style[colorVariables[name]] = value

@@ -1,3 +1,4 @@
+import { Button } from '../../../components/ui/button.js'
 import { useFileManagerConfig } from '../../../provider.js'
 import { FileCard, FileRow } from './AdminFileItems.js'
 
@@ -11,10 +12,14 @@ import type { FileBrowserSessionController } from './useFileBrowserSession.js'
 interface FileBrowserItemsProps {
   controller: Pick<
     FileBrowserSessionController,
+    | 'appliedKeyword'
+    | 'currentDir'
+    | 'fileInputRef'
     | 'canUpload'
     | 'canSelect'
     | 'canView'
     | 'mode'
+    | 'itemSize'
     | 'view'
     | 'selected'
     | 'setContextMenu'
@@ -59,6 +64,7 @@ export function FileBrowserItems({ controller }: FileBrowserItemsProps) {
       <div
         className={cn(
           'min-h-[22rem] rounded-xl border border-border bg-muted/20 p-3',
+          items.length === 0 && 'flex flex-col justify-center',
           mode === 'picker' && 'max-h-[55vh] overflow-y-auto',
           mode === 'page' && 'min-h-[min(60vh,640px)]',
         )}
@@ -86,18 +92,39 @@ export function FileBrowserItems({ controller }: FileBrowserItemsProps) {
       >
         {listQuery.isLoading ? (
           <p className="p-8 text-center text-sm text-muted-foreground">{t('loading')}</p>
+        ) : !listQuery.data && listQuery.isError ? (
+          <div className="text-center">
+            <p className="mb-3 text-sm">{t('listFailed')}</p>
+            <Button type="button" variant="outline" disabled={listQuery.isFetching} onClick={() => void listQuery.refetch()}>
+              {t('retry')}
+            </Button>
+          </div>
+        ) : items.length === 0 && controller.appliedKeyword ? (
+          <p className="text-center text-sm text-muted-foreground">{t('noResults')}</p>
         ) : items.length === 0 ? (
-          <div className="flex flex-col items-center justify-center gap-2 p-12 text-center">
-            <FileManagerIcon icon="folder" className="text-3xl text-muted-foreground" />
-            <p className="text-sm text-muted-foreground">
-              {t('emptyFolder')}
-            </p>
-            {(canUpload || zipEnabled) && (
-              <p className="text-[0.7rem] text-muted-foreground">{t('folderHint')}</p>
-            )}
+          <div className={cn('flex flex-col items-center gap-3 rounded-xl px-4 py-10 text-center',
+            canUpload && 'border border-dashed border-primary/30 bg-primary/5')}>
+            <div aria-hidden="true" className="relative mb-2 grid size-20 place-items-center rounded-full bg-primary/10 text-primary">
+              <FileManagerIcon icon="folder" className="-rotate-6 text-5xl" />
+              {canUpload && <span className="absolute bottom-0 end-0 grid size-8 place-items-center rounded-full bg-primary text-primary-foreground ring-4 ring-background">
+                <FileManagerIcon icon="plus" className="text-lg" />
+              </span>}
+            </div>
+            {canUpload ? (
+              <>
+                <p className="max-w-sm text-sm font-medium leading-6">{t('emptyFolder')}</p>
+                <Button type="button" size="sm" disabled={busy || !controller.currentDir} onClick={() => controller.fileInputRef.current?.click()}>
+                  <FileManagerIcon icon="cloud-add" className="text-base" />
+                  {t('uploadFile')}
+                </Button>
+              </>
+            ) : <p className="font-medium">{t('emptyFolderTitle')}</p>}
           </div>
         ) : view === 'grid' ? (
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5">
+          <div
+            className="grid gap-3"
+            style={{ gridTemplateColumns: `repeat(auto-fill, min(100%, ${controller.itemSize}px))` }}
+          >
             {items.map((item) => (
               <FileCard
                 key={`${item.name}-${item.url}`}
@@ -106,7 +133,7 @@ export function FileBrowserItems({ controller }: FileBrowserItemsProps) {
                 selectionMode={canSelect && selectionMode}
                 showPreview={canView}
                 onToggle={canSelect ? () => toggleSelect(item) : undefined}
-                onOpen={() => handleItemActivate(item)}
+                onOpen={(clickCount) => handleItemActivate(item, clickCount)}
                 onContextMenu={(event) => onItemContextMenu(event, item)}
               />
             ))}
@@ -121,7 +148,7 @@ export function FileBrowserItems({ controller }: FileBrowserItemsProps) {
                   <th className="px-2 py-2 text-start font-medium">{t('time')}</th>
                 </tr>
               </thead>
-              <tbody>
+              <tbody style={{ fontSize: controller.itemSize / 5 }}>
                 {items.map((item) => (
                   <FileRow
                     key={`${item.name}-${item.url}`}
@@ -130,7 +157,7 @@ export function FileBrowserItems({ controller }: FileBrowserItemsProps) {
                     selectionMode={canSelect && selectionMode}
                     showPreview={canView}
                     onToggle={canSelect ? () => toggleSelect(item) : undefined}
-                    onOpen={() => handleItemActivate(item)}
+                    onOpen={(clickCount) => handleItemActivate(item, clickCount)}
                     onContextMenu={(event) => onItemContextMenu(event, item)}
                   />
                 ))}

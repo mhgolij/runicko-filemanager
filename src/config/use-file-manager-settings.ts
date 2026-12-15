@@ -18,7 +18,11 @@ export interface FileManagerConfig {
   direction?: 'rtl' | 'ltr'
   messages?: Partial<FileManagerMessages>
   locale?: string
+  /** Calendars available in advanced search. Defaults to both. */
+  searchCalendar?: 'persian' | 'gregorian' | 'both'
   legacyZip?: boolean
+  /** Milliseconds before dismissal (default 4000), or false for manual dismissal. */
+  toastAutoClose?: number | false
   theme?: FileManagerTheme
   filePolicy?: FileManagerFilePolicy
   permissions?: FileManagerPermissions
@@ -29,6 +33,7 @@ export function useFileManagerSettings(config?: FileManagerConfig) {
   const baseLanguage = language.split('-')[0].toLowerCase()
   const direction = config?.direction ?? (['fa', 'ar', 'he', 'ur'].includes(baseLanguage) ? 'rtl' : 'ltr')
   const locale = config?.locale?.trim() || (language === 'fa' ? 'fa-IR' : language)
+  const searchCalendar = config?.searchCalendar ?? 'both'
   const messages = config?.messages
   const t = useMemo(() => createTranslator(baseLanguage, locale, messages), [baseLanguage, locale, messages])
   const disks = useMemo(() => config?.disks ?? FILE_MANAGER_DISKS.map((disk) => ({
@@ -38,14 +43,13 @@ export function useFileManagerSettings(config?: FileManagerConfig) {
   })), [config?.disks, t])
   const defaultDisk = config?.defaultDisk?.trim() || disks[0]?.id || DEFAULT_FILE_MANAGER_DISK
   const legacyZip = config?.legacyZip ?? true
-  const appearance = config?.theme?.appearance
-  const colors = config?.theme?.colors
-  const themeProps = useMemo(() => createThemeProps(appearance, colors), [appearance, colors])
+  const toastAutoClose = config?.toastAutoClose ?? 4000
+  const themeProps = useMemo(() => createThemeProps(config?.theme), [config?.theme])
   const filePolicy = config?.filePolicy
   const permissions = config?.permissions
   return useMemo(
-    () => ({ disks, defaultDisk, language, direction, locale, legacyZip, t, themeProps, filePolicy: filePolicy ?? {}, permissions }),
-    [disks, defaultDisk, language, direction, locale, legacyZip, t, themeProps, filePolicy, permissions],
+    () => ({ disks, defaultDisk, language, direction, locale, searchCalendar, legacyZip, toastAutoClose, t, themeProps, filePolicy: filePolicy ?? {}, permissions }),
+    [disks, defaultDisk, language, direction, locale, searchCalendar, legacyZip, toastAutoClose, t, themeProps, filePolicy, permissions],
   )
 
 }

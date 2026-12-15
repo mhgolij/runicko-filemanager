@@ -3,7 +3,20 @@ import type { LfmType } from './types.js'
 import type { FileManagerDisk } from './disks.js'
 import type { MediaPick } from '../../../api/types/admin/media.js'
 
+export type FileManagerPickerProps = {
+  mode?: 'drawer' | 'modal'
+  drawerSide?: 'left' | 'right' | 'top' | 'bottom'
+  title?: string
+  description?: string
+  className?: string
+  overlayClassName?: string
+  headerClassName?: string
+  bodyClassName?: string
+  browserClassName?: string
+}
+
 export type FileManagerPickerRequest = {
+  appearance: FileManagerPickerProps
   type: LfmType
   multiple: boolean
   filePolicy?: FileManagerFilePolicy

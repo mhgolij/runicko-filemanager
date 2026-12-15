@@ -102,7 +102,7 @@ export function FileCard({
   selectionMode: boolean
   showPreview: boolean
   onToggle?: () => void
-  onOpen: () => void
+  onOpen: (clickCount: number) => void
   onContextMenu: (event: ReactMouseEvent) => void
 }) {
   const { locale, t } = useFileManagerConfig()
@@ -119,7 +119,7 @@ export function FileCard({
       onToggle?.()
       return
     }
-    onOpen()
+    onOpen(event.detail)
   }
 
   return (
@@ -139,12 +139,12 @@ export function FileCard({
     >
       <button
         type="button"
-        className="relative aspect-square w-full overflow-hidden bg-muted/40"
+        className="[container-type:inline-size] relative aspect-square w-full overflow-hidden bg-muted/40"
         onClick={activate}
       >
         {folder ? (
           <div className="flex size-full items-center justify-center">
-            <FileManagerIcon icon="folder" className="text-4xl text-amber-500" />
+            <FileManagerIcon icon="folder" className="text-[24cqw] text-amber-500" />
           </div>
         ) : showPreview && item.is_image && !broken ? (
           <img
@@ -164,7 +164,7 @@ export function FileCard({
           />
         ) : (
           <div className="flex size-full flex-col items-center justify-center gap-1 text-muted-foreground">
-            <FileManagerIcon icon="document" className="text-3xl" />
+            <FileManagerIcon icon="document" className="text-[20cqw]" />
             <span className="text-[0.65rem] uppercase" dir="ltr">
               {item.name.split('.').pop()}
             </span>
@@ -229,7 +229,7 @@ export function FileRow({
   selectionMode: boolean
   showPreview: boolean
   onToggle?: () => void
-  onOpen: () => void
+  onOpen: (clickCount: number) => void
   onContextMenu: (event: ReactMouseEvent) => void
 }) {
   const { locale, t } = useFileManagerConfig()
@@ -251,7 +251,7 @@ export function FileRow({
           onToggle?.()
           return
         }
-        onOpen()
+        onOpen(event.detail)
       }}
     >
       <td className="px-2 py-2">
@@ -283,7 +283,7 @@ export function FileRow({
             <img
               src={resolveLfmMediaUrl(item.thumb_url || item.url, item.time)}
               alt=""
-              className="pointer-events-none size-8 rounded object-cover"
+              className="pointer-events-none size-[1em] shrink-0 rounded object-cover"
               draggable={false}
               onError={(event) => {
                 const img = event.currentTarget
@@ -297,7 +297,7 @@ export function FileRow({
           ) : (
             <FileManagerIcon icon="document" />
           )}
-          <span className="max-w-[16rem] truncate" dir="ltr">
+          <span className="max-w-[16rem] truncate text-sm" dir="ltr">
             {item.name}
           </span>
         </div>

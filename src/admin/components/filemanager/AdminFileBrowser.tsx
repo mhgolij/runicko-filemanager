@@ -1,4 +1,4 @@
-import { FileBrowserExtraActions, FileBrowserPanels } from './FileBrowserPanels.js'
+import { FileBrowserExtraActions, FileBrowserPanels, TrashView } from './FileBrowserPanels.js'
 import { FileBrowserToolbar } from './FileBrowserToolbar.js'
 import { FileBrowserFeedback } from './FileBrowserFeedback.js'
 import { FileBrowserItems } from './FileBrowserItems.js'
@@ -35,9 +35,18 @@ function FileBrowserSession(props: AdminFileBrowserProps & { disk: string }) {
   const controller = useFileBrowserSession(props)
   const { className, canBrowse, allowed } = controller
 
+  const inTrash = controller.panel?.kind === 'trash' && controller.mode === 'page'
+    && controller.trashEnabled && controller.canOperate('trash')
+
   return (
     <div {...themeProps} dir={direction} lang={language} className={cn('react-file-manager flex min-h-0 flex-col gap-3 bg-background', className)}>
-      {canBrowse ? (
+      {allowed('diskUsage') && <FileBrowserDiskUsage disk={props.disk} />}
+      {canBrowse && inTrash ? (
+        <>
+          <TrashView controller={controller} />
+          <FileBrowserFeedback controller={{ ...controller, canUpload: false }} />
+        </>
+      ) : canBrowse ? (
         <>
           <FileBrowserToolbar controller={controller} />
           <FileBrowserExtraActions controller={controller} />
@@ -54,7 +63,6 @@ function FileBrowserSession(props: AdminFileBrowserProps & { disk: string }) {
           )}
         </>
       )}
-      {allowed('diskUsage') && <FileBrowserDiskUsage disk={props.disk} />}
       {canBrowse && <FileBrowserDialogs controller={controller} />}
     </div>
   )

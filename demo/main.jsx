@@ -6,12 +6,12 @@ import { createDemoAdapter } from './adapter.mjs'
 const adapter = createDemoAdapter()
 const disks = [{ id: 'demo', title: 'Demo' }]
 const languages = {
-  fa: { name: 'فارسی', label: 'زبان', chooseImage: 'انتخاب تصویر', selectedImage: 'تصویر انتخاب‌شده', direction: 'rtl' },
-  en: { name: 'English', label: 'Language', chooseImage: 'Choose image', selectedImage: 'Selected image' },
-  tr: { name: 'Türkçe', label: 'Dil', chooseImage: 'Görsel seç', selectedImage: 'Seçilen görsel' },
-  zh: { name: '简体中文', label: '语言', chooseImage: '选择图片', selectedImage: '所选图片' },
-  de: { name: 'Deutsch', label: 'Sprache', chooseImage: 'Bild auswählen', selectedImage: 'Ausgewähltes Bild' },
-  pt: { name: 'Português (Brasil)', label: 'Idioma', chooseImage: 'Escolher imagem', selectedImage: 'Imagem selecionada' },
+  fa: { modal: 'مودال', drawer: 'دراور', name: 'فارسی', label: 'زبان', chooseImage: 'انتخاب تصویر', selectedImage: 'تصویر انتخاب‌شده', direction: 'rtl' },
+  en: { modal: 'Modal', drawer: 'Drawer', name: 'English', label: 'Language', chooseImage: 'Choose image', selectedImage: 'Selected image' },
+  tr: { modal: 'Modal', drawer: 'Çekmece', name: 'Türkçe', label: 'Dil', chooseImage: 'Görsel seç', selectedImage: 'Seçilen görsel' },
+  zh: { modal: '模态框', drawer: '抽屉', name: '简体中文', label: '语言', chooseImage: '选择图片', selectedImage: '所选图片' },
+  de: { modal: 'Dialog', drawer: 'Seitenleiste', name: 'Deutsch', label: 'Sprache', chooseImage: 'Bild auswählen', selectedImage: 'Ausgewähltes Bild' },
+  pt: { modal: 'Modal', drawer: 'Gaveta', name: 'Português (Brasil)', label: 'Idioma', chooseImage: 'Escolher imagem', selectedImage: 'Imagem selecionada' },
 }
 
 function App() {
@@ -28,9 +28,11 @@ function App() {
               <option key={code} value={code} lang={code}>{name}</option>
             ))}
           </select>
-          <button type="button" onClick={() => openFileManagerOnce(setPicked, { type: 'image' })}>
-            {chooseImage}
-          </button>
+          {['drawer', 'modal'].map((mode) => (
+            <button key={mode} type="button" onClick={() => openFileManagerOnce(setPicked, { mode })}>
+              {chooseImage} ({languages[language][mode]})
+            </button>
+          ))}
           {picked && <img src={picked} width={32} height={32} alt={selectedImage} />}
         </header>
         <FileBrowser type="file" />

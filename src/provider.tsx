@@ -16,9 +16,11 @@ const ConfigContext = createContext({
   language: 'fa',
   direction: 'rtl' as 'rtl' | 'ltr',
   locale: 'fa-IR',
+  searchCalendar: 'both' as NonNullable<FileManagerConfig['searchCalendar']>,
   legacyZip: true,
+  toastAutoClose: 4000 as number | false,
   t: createTranslator('fa', 'fa-IR'),
-  themeProps: createThemeProps('light'),
+  themeProps: createThemeProps(),
   filePolicy: {} as FileManagerFilePolicy,
   permissions: undefined as FileManagerPermissions | undefined,
 })

@@ -58,8 +58,13 @@ export function useFileBrowserListing({ type, disk, workingDir, canBrowse, fetch
     : 1
 
   return {
+    async refreshList() {
+      await queryClient.invalidateQueries({ queryKey: ['admin-lfm', disk] })
+      const state = queryClient.getQueryState(queryKey)
+      return state?.status === 'success' && !state.isInvalidated
+    },
     listQuery, items, folders, crumbs, paginator, lastPage, rootDir, currentDir,
     page, setPage, sort, setSort, view, setView,
-    keyword, setKeyword, setAppliedKeyword, invalidate,
+    appliedKeyword, keyword, setKeyword, setAppliedKeyword, invalidate,
   }
 }

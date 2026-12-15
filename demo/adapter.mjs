@@ -219,7 +219,8 @@ export function createDemoAdapter() {
     },
 
     async fetchDiskUsage() {
-      return { usedBytes: [...entries.values()].reduce((total, { blob }) => total + (blob?.size ?? 0), 0) }
+      // Illustrative 100 MB quota for the demo.
+      return { totalBytes: 100_000_000, usedBytes: [...entries.values()].reduce((total, { blob }) => total + (blob?.size ?? 0), 0) }
     },
   }
 }

@@ -24,7 +24,9 @@ interface FileBrowserToolbarProps {
     | 'setPage'
     | 'sort'
     | 'setSort'
+    | 'itemSize'
     | 'view'
+    | 'setItemSize'
     | 'setView'
     | 'keyword'
     | 'setKeyword'
@@ -35,7 +37,7 @@ interface FileBrowserToolbarProps {
     | 'selectionMode'
     | 'setSelectionMode'
     | 'listQuery'
-    | 'refresh'
+    | 'refreshManually'
     | 'crumbs'
     | 'selectedItems'
     | 'uploadMutation'
@@ -84,7 +86,7 @@ export function FileBrowserToolbar({ controller }: FileBrowserToolbarProps) {
     selectionMode,
     setSelectionMode,
     listQuery,
-    refresh,
+    refreshManually,
     crumbs,
     selectedItems,
     uploadMutation,
@@ -273,6 +275,19 @@ export function FileBrowserToolbar({ controller }: FileBrowserToolbarProps) {
               <FileManagerIcon icon="magnifier" />
             </Button>
           </form>
+          <label dir="ltr" className="flex h-8 items-center gap-1 text-muted-foreground" title={t('itemSize')}>
+            <span aria-hidden="true">−</span>
+            <input
+              type="range"
+              min={96}
+              max={320}
+              value={controller.itemSize}
+              onChange={(event) => controller.setItemSize(event.currentTarget.valueAsNumber)}
+              aria-label={t('itemSize')}
+              className="h-8 w-24 cursor-pointer accent-primary"
+            />
+            <span aria-hidden="true">+</span>
+          </label>
           <Button
             type="button"
             size="sm"
@@ -308,7 +323,7 @@ export function FileBrowserToolbar({ controller }: FileBrowserToolbarProps) {
             variant="outline"
             disabled={listQuery.isFetching}
             aria-label={t('refresh')}
-            onClick={refresh}
+            onClick={refreshManually}
           >
             <FileManagerIcon icon="arrows-circle" className="text-base" />
           </Button>

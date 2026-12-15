@@ -108,7 +108,7 @@ export function AdminConfirmModal({
         <AdminCancelButton onClick={close} disabled={pending} />
         <AdminConfirmButton
           variant={skin.variant}
-          icon={icon ?? skin.icon}
+          icon={skin.icon}
           pending={pending}
           label={confirmLabel}
           pendingLabel={confirmPendingLabel}

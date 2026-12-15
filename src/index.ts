@@ -4,6 +4,7 @@ export { AdminFileBrowser as FileBrowser } from './admin/components/filemanager/
 export type { AdminFileBrowserProps as FileBrowserProps, AdminFileBrowserMode as FileBrowserMode } from './admin/components/filemanager/file-browser.types.js'
 export { AdminFileManagerPickerHost as FileManagerPickerHost } from './admin/components/filemanager/AdminFileManagerPickerHost.js'
 export { openFileManager, openFileManagerOnce } from './admin/lib/filemanager/picker.js'
+export type { FileManagerPickerProps } from './admin/lib/filemanager/picker-bus.js'
 export type { OpenFileManagerOptions } from './admin/lib/filemanager/picker.js'
 export { FileManagerProvider } from './provider.js'
 export type { FileManagerConfig } from './provider.js'

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { AdminModal } from '../overlay/AdminModal.js'
 import { AdminFileBrowser } from './AdminFileBrowser.js'
 import {
   AdminSheet,
@@ -10,53 +11,58 @@ import { useFileManagerConfig } from '../../../provider.js'
 import {
   registerFileManagerPickerHost,
   type FileManagerPickerRequest,
+  type FileManagerPickerProps,
 } from '../../lib/filemanager/picker-bus.js'
 import { Button } from '../../../components/ui/button.js'
 import { FileManagerIcon } from '../../../components/icons.js'
 import { cn } from '../../../lib/utils.js'
 
-export function AdminFileManagerPickerHost() {
+export function AdminFileManagerPickerHost(defaults: FileManagerPickerProps) {
   const { disks, defaultDisk, t } = useFileManagerConfig()
+  const [appearance, setAppearance] = useState<FileManagerPickerProps>({})
   const [request, setRequest] = useState<FileManagerPickerRequest | null>(null)
   const [selectedDisk, setDisk] = useState<FileManagerDisk | null>(null)
 
   useEffect(() => {
     registerFileManagerPickerHost((next) => {
+      setAppearance(next.appearance)
       setRequest(next)
       setDisk(next.disk ?? null)
     })
     return () => registerFileManagerPickerHost(null)
   }, [])
 
-  const open = request !== null
   const disk = selectedDisk ?? (disks.length <= 1 ? defaultDisk : null)
+  const ui = { ...defaults, ...appearance }
 
-  const handlePicked = (urls: string[]) => {
-    if (!request) return
-    request.onPick(urls)
+  const close = () => {
     setRequest(null)
     setDisk(null)
   }
 
-  return (
-    <AdminSheet
-      open={open}
-      onOpenChange={(next) => {
-        if (!next) {
-          setRequest(null)
-          setDisk(null)
-        }
-      }}
-      className="z-[70] sm:max-w-5xl"
-      overlayClassName="z-[70]"
-    >
+  const handlePicked = (urls: string[]) => {
+    if (!request) return
+    close()
+    request.onPick(urls)
+  }
+
+  const shared = {
+    open: request !== null,
+    onOpenChange: (open: boolean) => {
+      if (!open) close()
+    },
+    overlayClassName: cn('z-[70]', ui.overlayClassName),
+  }
+
+  const content = (
+    <>
       <AdminSheetHeader
-        title={t('pickerTitle')}
-        description={disk ? t('pickerFileHint') : t('pickerDiskHint')}
-        className="px-5 py-4 pe-12"
+        title={ui.title ?? t('pickerTitle')}
+        description={ui.description ?? (disk ? t('pickerFileHint') : t('pickerDiskHint'))}
+        className={cn('px-5 py-4 pe-12', ui.headerClassName)}
         descriptionClassName="text-xs"
       />
-      <AdminSheetBody className="p-4">
+      <AdminSheetBody className={cn('p-4', ui.bodyClassName)}>
         {request && !disk ? (
           <div className="grid gap-3 sm:grid-cols-2">
             {disks.map((item) => (
@@ -108,14 +114,31 @@ export function AdminFileManagerPickerHost() {
               pickAfterUpload={request.pickAfterUpload}
               onPick={handlePicked}
               onPickMedia={request.onPickMedia}
-              onCancelPick={() => {
-                setRequest(null)
-                setDisk(null)
-              }}
+              className={ui.browserClassName}
+              onCancelPick={close}
             />
           </div>
         ) : null}
       </AdminSheetBody>
+    </>
+  )
+
+  if (ui.mode === 'modal') {
+    return (
+      <AdminModal {...shared} className={cn('flex max-w-5xl flex-col overflow-hidden', ui.className)}>
+        {content}
+      </AdminModal>
+    )
+  }
+
+  const vertical = ui.drawerSide === 'top' || ui.drawerSide === 'bottom'
+  return (
+    <AdminSheet
+      {...shared}
+      side={ui.drawerSide}
+      className={cn('z-[70]', vertical ? 'max-h-[90dvh] sm:max-w-none' : 'sm:max-w-5xl', ui.className)}
+    >
+      {content}
     </AdminSheet>
   )
 }

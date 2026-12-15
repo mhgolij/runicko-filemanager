@@ -1,5 +1,12 @@
+import { Popover } from 'radix-ui'
+import * as picker from 'react-multi-date-picker'
+import persian from 'react-date-object/calendars/persian.js'
+import gregorian from 'react-date-object/calendars/gregorian.js'
+import persianFa from 'react-date-object/locales/persian_fa.js'
+import gregorianEn from 'react-date-object/locales/gregorian_en.js'
+import { ArrowLeft, Trash2, Undo2, RefreshCw, CalendarDays, File, Folder, Search, X } from 'lucide-react'
 import type { LfmItem } from '../../lib/filemanager/types.js'
-import { useState, type FormEvent, type ReactNode } from 'react'
+import { useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { skipToken, useMutation, useQuery } from '@tanstack/react-query'
 import type { FileManagerConflictPolicy, FileManagerSearch } from '../../../api/types/admin/filemanager.js'
 import { formatBytes } from '../../../config/format-bytes.js'
@@ -21,9 +28,9 @@ type CopyController = Pick<FileBrowserSessionController,
 type SearchController = Pick<FileBrowserSessionController,
   'currentLocation' | 'can' | 'keyword' | 'setKeyword' | 'setAppliedKeyword' | 'goTo'>
 type TrashController = Pick<FileBrowserSessionController,
-  'currentLocation' | 'requirePermission' | 'can' | 'canOperate' | 'setFlash' | 'refresh'>
+  'setPanel' | 'currentLocation' | 'requirePermission' | 'can' | 'canOperate' | 'setFlash' | 'refresh'>
 type PanelsController = Pick<FileBrowserSessionController, 'panel' | 'canOperate' | 'setPanel'>
-  & ItemDetailsController & CopyController & SearchController & TrashController
+  & ItemDetailsController & CopyController & SearchController
 
 export function FileBrowserExtraActions({ controller }: { controller: ExtraActionsController }) {
   const adapter = useFileManagerAdapter()
@@ -38,7 +45,7 @@ export function FileBrowserExtraActions({ controller }: { controller: ExtraActio
         <Button size="sm" variant="outline" onClick={() => setPanel({ kind: 'search' })}>{t('advancedSearch')}</Button>
       )}
       {controller.mode === 'page' && adapter.trash && canOperate('trash') && (
-        <Button size="sm" variant="outline" onClick={() => setPanel({ kind: 'trash' })}>{t('trash')}</Button>
+        <Button size="sm" variant="outline" onClick={() => setPanel({ kind: 'trash' })}><Trash2 size={16} />{t('trash')}</Button>
       )}
       {controller.mode === 'page' && selectedItems.length > 0 && adapter.copyLfmItems && canOperate('copy') && (
         <Button size="sm" variant="outline" onClick={() => setPanel({ kind: 'copy', items: selectedItems })}>{t('copyFiles')}</Button>
@@ -94,8 +101,7 @@ export function FileBrowserPanels({ controller }: { controller: PanelsController
       body = <AdvancedSearch controller={controller} />
       break
     case 'trash':
-      body = <TrashList controller={controller} />
-      break
+      return null
   }
 
   const title = t(panel.kind === 'copy' ? 'copyFiles' : panel.kind === 'search' ? 'advancedSearch' : panel.kind)
@@ -189,14 +195,30 @@ function CopyForm({ controller, items }: { controller: CopyController; items: Lf
       </label>
       <FileBrowserConflictSelect value={conflict} onChange={setConflict} />
       <PanelError error={copy.error} />
-      <Button type="submit" disabled={!destination.trim() || copy.isPending}>{t('copyFiles')}</Button>
+      <div className="flex justify-end">
+        <Button type="submit" disabled={!destination.trim() || copy.isPending}>{t('copyFiles')}</Button>
+      </div>
     </form>
   )
 }
 
+// Node exposes the CommonJS build through default, bundlers use named exports.
+const Calendar = picker.Calendar ?? (picker.default as unknown as typeof picker).Calendar
+
 function AdvancedSearch({ controller }: { controller: SearchController }) {
   const { searchLfmItems } = useFileManagerAdapter()
-  const { t } = useFileManagerConfig()
+  const { t, language, locale, searchCalendar, themeProps } = useFileManagerConfig()
+  const [selectedSolar, setSolar] = useState<boolean>()
+  const solar = searchCalendar === 'both'
+    ? selectedSolar ?? /^fa(-|$)/i.test(language)
+    : searchCalendar === 'persian'
+  const [keyword, setKeyword] = useState(controller.keyword)
+  const [dates, setDates] = useState<[Date?, Date?]>([])
+  const [active, setActive] = useState<0 | 1 | null>(null)
+  const formatter = new Intl.DateTimeFormat(locale, {
+    calendar: solar ? 'persian' : 'gregory', year: 'numeric', month: '2-digit', day: '2-digit',
+  })
+  const formRef = useRef<HTMLFormElement>(null)
   const [criteria, setCriteria] = useState<FileManagerSearch | null>(null)
   const [invalid, setInvalid] = useState(false)
   const search = useQuery({
@@ -207,12 +229,13 @@ function AdvancedSearch({ controller }: { controller: SearchController }) {
     event.preventDefault()
     const form = new FormData(event.currentTarget)
     const field = (key: string) => String(form.get(key) ?? '').trim()
-    const number = (key: string) => field(key) ? Number(field(key)) : undefined
-    const date = (key: string, time: string) => field(key) ? Date.parse(field(key) + time) / 1000 : undefined
-    const minBytes = number('minBytes')
-    const maxBytes = number('maxBytes')
-    const modifiedAfter = date('modifiedAfter', 'T00:00:00')
-    const modifiedBefore = date('modifiedBefore', 'T23:59:59')
+    const scale = Number(field('unit'))
+    const bytes = (key: string) => field(key) ? Math.round(Number(field(key)) * scale) : undefined
+    const minBytes = bytes('minBytes')
+    const maxBytes = bytes('maxBytes')
+    const modifiedAfter = dates[0] && new Date(dates[0]).setHours(0, 0, 0, 0) / 1000
+    const modifiedBefore = dates[1] && new Date(dates[1]).setHours(23, 59, 59, 0) / 1000
+    setActive(null)
     const badRange = (minBytes ?? 0) > (maxBytes ?? Infinity) ||
       (modifiedAfter ?? -Infinity) > (modifiedBefore ?? Infinity)
     setInvalid(badRange)
@@ -228,62 +251,167 @@ function AdvancedSearch({ controller }: { controller: SearchController }) {
 
   const results = search.data?.results.filter(({ workingDir }) => controller.can('browse', workingDir))
   return (
-    <div className="space-y-4">
-      <form onSubmit={submit} className="grid grid-cols-2 items-end gap-3 text-sm">
-        <label className="col-span-2">{t('searchAction')}<Input name="keyword" defaultValue={controller.keyword} dir="auto" /></label>
-        <label className="flex flex-col gap-1">{t('kind')}
-          <select name="kind" className="rounded-md border bg-background p-2">
-            <option value="">{t('allKinds')}</option>
-            <option value="file">{t('fileKind')}</option>
-            <option value="folder">{t('folderKind')}</option>
-            <option value="image">{t('imageKind')}</option>
-            <option value="pdf">PDF</option>
-          </select>
-        </label>
-        <label><input name="recursive" type="checkbox" defaultChecked /> {t('recursiveSearch')}</label>
-        <label>{t('minBytes')}<Input type="number" name="minBytes" min={0} /></label>
-        <label>{t('maxBytes')}<Input type="number" name="maxBytes" min={0} /></label>
-        <label>{t('modifiedAfter')}<Input type="date" name="modifiedAfter" /></label>
-        <label>{t('modifiedBefore')}<Input type="date" name="modifiedBefore" /></label>
-        <Button type="submit">{t('searchAction')}</Button>
-      </form>
-      {invalid && <p role="alert">{t('invalidSearchRange')}</p>}
-      <PanelError error={search.error} />
-      {search.isFetching && <p role="status">{t('loading')}</p>}
-      {results?.length === 0 && <p role="status">{t('noResults')}</p>}
-      <ul className="space-y-1">
-        {results?.map(({ item, workingDir }) => {
-          const destination = item.is_file ? workingDir : item.url
-          return (
-            <li key={JSON.stringify([workingDir, item.name])}>
-              <Button variant="ghost" className="h-auto w-full justify-start whitespace-normal text-start"
-                disabled={!controller.can('browse', destination)} onClick={() => {
-                  controller.setKeyword('')
-                  controller.setAppliedKeyword('')
-                  controller.goTo(destination)
-                }}>
-                <span dir="auto">{item.name} — {workingDir || t('rootFolder')}</span>
-              </Button>
-            </li>
-          )
-        })}
-      </ul>
-      {criteria && (criteria.page > 1 || search.data?.hasMore) && (
-        <div className="flex gap-2">
-          <Button variant="outline" disabled={criteria.page <= 1}
-            onClick={() => setCriteria({ ...criteria, page: criteria.page - 1 })}>{t('previous')}</Button>
-          <Button variant="outline" disabled={!search.data?.hasMore}
-            onClick={() => setCriteria({ ...criteria, page: criteria.page + 1 })}>{t('next')}</Button>
+    <>
+      <form ref={formRef} hidden={!!criteria} onSubmit={submit} onChange={() => setInvalid(false)}
+        onReset={() => {
+          setKeyword('')
+          setDates([])
+          setActive(null)
+          setCriteria(null)
+          setInvalid(false)
+        }} className="space-y-4 text-sm">
+        <div className="grid gap-3 sm:grid-cols-3">
+          <label className="grid gap-1.5 sm:col-span-2">{t('name')}
+            <Input autoFocus name="keyword" value={keyword} onChange={event => setKeyword(event.target.value)}
+              placeholder={t('search')} dir="auto" />
+          </label>
+          <label className="grid gap-1.5">{t('kind')}
+            <select name="kind" className="rounded-md border bg-background p-2">
+              <option value="">{t('allKinds')}</option>
+              <option value="file">{t('fileKind')}</option>
+              <option value="folder">{t('folderKind')}</option>
+              <option value="image">{t('imageKind')}</option>
+              <option value="pdf">PDF</option>
+            </select>
+          </label>
         </div>
+        <label className="flex cursor-pointer items-center gap-2">
+          <input name="recursive" type="checkbox" defaultChecked className="size-4 accent-primary" />
+          {t('recursiveSearch')}
+          <span dir="auto" className="truncate text-xs text-muted-foreground">{controller.currentLocation.workingDir || t('rootFolder')}</span>
+        </label>
+        <fieldset className="grid min-w-0 grid-cols-[1fr_1fr_auto] items-end gap-2 rounded-xl border p-3">
+          <legend className="px-1 font-medium">{t('size')}</legend>
+          {(['minBytes', 'maxBytes'] as const).map(key => (
+            <label key={key} className="grid min-w-0 gap-1.5 text-xs">
+              {t(key === 'minBytes' ? 'minimumSize' : 'maximumSize')}
+              <Input type="number" name={key} min={0} step="any" dir="ltr" placeholder="—" />
+            </label>
+          ))}
+          <select name="unit" aria-label={t('size')} defaultValue="1048576" className="h-9 rounded-md border bg-background px-2" dir="ltr">
+            {['B', 'KiB', 'MiB', 'GiB'].map((unit, i) => <option key={unit} value={1024 ** i}>{unit}</option>)}
+          </select>
+        </fieldset>
+        <section className="space-y-3 rounded-xl border bg-muted/20 p-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h3 className="font-medium">{t('dateModified')}</h3>
+            {searchCalendar === 'both' && (
+              <div className="flex rounded-lg bg-muted p-1">
+                {[true, false].map(value => (
+                  <button type="button" key={String(value)} aria-pressed={solar === value}
+                    className="rounded-md px-3 py-1 text-xs aria-pressed:bg-background aria-pressed:shadow-sm"
+                    onClick={() => setSolar(value)}>{t(value ? 'persianCalendar' : 'gregorianCalendar')}</button>
+                ))}
+              </div>
+            )}
+          </div>
+          <div className="grid gap-2 sm:grid-cols-2">
+            {([0, 1] as const).map(index => {
+              const label = t(index ? 'modifiedBefore' : 'modifiedAfter')
+              const date = dates[index]
+              return (
+                <div key={index} className="flex items-center rounded-lg border bg-background focus-within:border-primary">
+                  <Popover.Root open={active === index} onOpenChange={open => setActive(open ? index : null)}>
+                    <Popover.Trigger asChild>
+                      <button type="button"
+                        className="flex flex-1 items-center gap-2 p-2 text-start aria-expanded:text-primary">
+                        <CalendarDays size={16} />
+                        <span className="text-xs">{label}</span>
+                        {date && <bdi className="ms-auto">{formatter.format(date)}</bdi>}
+                      </button>
+                    </Popover.Trigger>
+                    <Popover.Portal>
+                      <Popover.Content {...themeProps} aria-label={label} dir={solar ? 'rtl' : 'ltr'}
+                        sideOffset={6} collisionPadding={12}
+                        className="react-file-manager z-[80] max-h-[var(--radix-popover-content-available-height)] max-w-[calc(100vw-1.5rem)] overflow-auto rounded-xl bg-background shadow-xl">
+                        <Calendar key={String(solar) + index} calendar={solar ? persian : gregorian}
+                          locale={solar ? persianFa : gregorianEn} value={dates[index]}
+                          minDate={index === 1 ? dates[0] : undefined} maxDate={index === 0 ? dates[1] : undefined}
+                          onChange={day => {
+                            if (!day) return
+                            setDates(index ? [dates[0], day.toDate()] : [day.toDate(), dates[1]])
+                            setActive(null)
+                            setInvalid(false)
+                            setCriteria(null)
+                          }} />
+                      </Popover.Content>
+                    </Popover.Portal>
+                  </Popover.Root>
+                  {date && <button type="button" className="p-2" aria-label={t('clear') + ' ' + label}
+                    onClick={() => {
+                      setDates(index ? [dates[0]] : [undefined, dates[1]])
+                      setInvalid(false)
+                      setCriteria(null)
+                    }}><X size={14} /></button>}
+                </div>
+              )
+            })}
+          </div>
+        </section>
+        {invalid && <p className="text-sm text-destructive" role="alert">{t('invalidSearchRange')}</p>}
+        <div className="flex justify-end gap-2 border-t pt-3">
+          <Button type="reset" variant="ghost">{t('clear')}</Button>
+          <Button type="submit" disabled={search.isFetching}><Search size={16} />{t('searchAction')}</Button>
+        </div>
+      </form>
+      {criteria && (
+        <section className="space-y-3 text-sm">
+          <div className="flex items-center justify-between gap-2 border-b pb-3">
+            <h3 className="min-w-0 font-medium">
+              {t('searchResults')}
+              {criteria.keyword && <bdi className="block truncate text-muted-foreground">{criteria.keyword}</bdi>}
+            </h3>
+            <Button autoFocus size="sm" variant="outline" onClick={() => {
+              setCriteria(null)
+              requestAnimationFrame(() => formRef.current?.querySelector('input')?.focus())
+            }}>
+              <ArrowLeft size={16} className="rtl:rotate-180" />
+              {t('editFilters')}
+            </Button>
+          </div>
+          <PanelError error={search.error} />
+          {search.isFetching && <p role="status">{t('loading')}</p>}
+          {!search.isFetching && !search.error && results?.length === 0 && <p className="py-12 text-center text-muted-foreground" role="status">{t('noResults')}</p>}
+          <ul key={criteria.page} className="max-h-[52dvh] overscroll-contain divide-y overflow-y-auto empty:hidden">
+            {results?.map(({ item, workingDir }) => {
+              const destination = item.is_file ? workingDir : item.url
+              return (
+                <li key={JSON.stringify([workingDir, item.name])}>
+                  <Button variant="ghost" className="h-auto w-full justify-start whitespace-normal text-start"
+                    disabled={!controller.can('browse', destination)} onClick={() => {
+                      controller.setKeyword('')
+                      controller.setAppliedKeyword('')
+                      controller.goTo(destination)
+                    }}>
+                    {item.is_file ? <File size={18} /> : <Folder size={18} />}
+                    <span className="grid min-w-0 gap-1">
+                      <bdi className="truncate">{item.name}</bdi>
+                      <bdi className="truncate text-xs text-muted-foreground">{workingDir || t('rootFolder')}</bdi>
+                    </span>
+                  </Button>
+                </li>
+              )
+            })}
+          </ul>
+          {(criteria.page > 1 || search.data?.hasMore) && (
+            <div className="flex justify-end gap-2 border-t pt-3">
+              <Button variant="outline" disabled={criteria.page <= 1}
+                onClick={() => setCriteria({ ...criteria, page: criteria.page - 1 })}>{t('previous')}</Button>
+              <Button variant="outline" disabled={!search.data?.hasMore}
+                onClick={() => setCriteria({ ...criteria, page: criteria.page + 1 })}>{t('next')}</Button>
+            </div>
+          )}
+        </section>
       )}
-    </div>
+    </>
   )
 }
 
-function TrashList({ controller }: { controller: TrashController }) {
+export function TrashView({ controller }: { controller: TrashController }) {
   const { trash } = useFileManagerAdapter()
-  const { t } = useFileManagerConfig()
+  const { t, locale } = useFileManagerConfig()
   const [conflict, setConflict] = useState<FileManagerConflictPolicy>('keepBoth')
+  const [search, setSearch] = useState('')
   const location = controller.currentLocation
   const list = useQuery({
     queryKey: ['admin-lfm', location.disk, 'trash', location.type, location.workingDir],
@@ -303,26 +431,79 @@ function TrashList({ controller }: { controller: TrashController }) {
     },
   })
   const entries = list.data?.filter((entry) => controller.can('browse', entry.workingDir))
+
+  const keyword = search.trim().toLocaleLowerCase(locale)
+  const visible = entries?.filter(({ item, workingDir }) =>
+    [item.name, workingDir].some(value => value.toLocaleLowerCase(locale).includes(keyword))
+  ).sort((a, b) => (b.deletedAt ?? 0) - (a.deletedAt ?? 0))
+  const dates = new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' })
+  const canRestore = controller.canOperate('restore')
+
   return (
-    <div className="space-y-3">
-      {controller.canOperate('restore') && <FileBrowserConflictSelect value={conflict} onChange={setConflict} />}
+    <section aria-label={t('trash')} className="flex min-h-0 flex-1 flex-col gap-3">
+      <header className="flex flex-wrap items-center gap-3">
+        <Button autoFocus type="button" variant="outline" size="sm" onClick={() => controller.setPanel(null)}>
+          <ArrowLeft size={16} className="rtl:rotate-180" />{t('back')}
+        </Button>
+        <h2 className="flex items-center gap-2 text-base font-semibold">
+          <Trash2 size={18} />{t('trash')}
+          {entries && <span className="rounded-full bg-muted px-2 py-0.5 text-xs">{entries.length.toLocaleString(locale)}</span>}
+        </h2>
+        <Button type="button" className="ms-auto" variant="outline" size="sm" aria-label={t('refresh')}
+          disabled={list.isFetching || restore.isPending} onClick={() => void list.refetch()}>
+          <RefreshCw size={16} className={list.isFetching ? 'animate-spin' : ''} />
+        </Button>
+      </header>
+      {!!entries?.length && (
+        <div className="flex flex-wrap items-end gap-3">
+          <div className="relative min-w-0 flex-auto">
+            <Search size={16} className="absolute start-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
+            <Input type="search" className="ps-9" aria-label={t('search')} placeholder={t('search')}
+              value={search} onChange={event => setSearch(event.target.value)} />
+          </div>
+          {canRestore && <FileBrowserConflictSelect value={conflict} onChange={setConflict} />}
+        </div>
+      )}
       <PanelError error={list.error || restore.error} />
-      {list.isPending && <p role="status">{t('loading')}</p>}
-      {entries?.length === 0 && <p role="status">{t('trashEmpty')}</p>}
-      <ul className="space-y-2">
-        {entries?.map((entry) => (
-          <li key={entry.id} className="flex items-center justify-between gap-2 rounded-md border p-2">
-            <div className="min-w-0 break-all">
-              <p dir="auto">{entry.item.name}</p>
-              <p dir="auto" className="text-xs text-muted-foreground">{entry.workingDir || t('rootFolder')}</p>
-            </div>
-            {controller.canOperate('restore') && controller.can('restore', entry.workingDir) && (
-              <Button variant="outline" size="sm" disabled={restore.isPending}
-                onClick={() => restore.mutate(entry)}>{t('restore')}</Button>
-            )}
-          </li>
-        ))}
-      </ul>
-    </div>
+      {list.isError && <Button type="button" variant="outline" disabled={list.isFetching}
+        onClick={() => void list.refetch()}>{t('retry')}</Button>}
+      {(list.isPending || (!list.isError && !visible?.length)) && (
+        <div role="status" className="flex min-h-48 flex-1 flex-col items-center justify-center gap-3 rounded-xl border border-dashed bg-muted/20 text-sm text-muted-foreground">
+          {entries?.length ? <Search size={32} /> : <Trash2 size={32} />}
+          {t(list.isPending ? 'loading' : entries?.length ? 'noResults' : 'trashEmpty')}
+        </div>
+      )}
+      {!!visible?.length && (
+        <ul className="min-h-0 flex-1 divide-y overflow-auto rounded-xl border text-sm">
+          {visible.map(entry => {
+            const Icon = entry.item.is_file ? File : Folder
+            const pending = restore.isPending && restore.variables.id === entry.id
+            return (
+              <li key={entry.id} className="flex items-center gap-3 p-3 hover:bg-muted/40">
+                <span className="hidden size-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary sm:flex">
+                  <Icon size={20} />
+                </span>
+                <div className="min-w-0 flex-1">
+                  <p className="break-all font-medium"><bdi>{entry.item.name}</bdi></p>
+                  <p className="mt-1 break-all text-xs text-muted-foreground">
+                    {t('originalLocation')} · <bdi>{entry.workingDir || t('rootFolder')}</bdi>
+                  </p>
+                  <div className="mt-1 flex flex-wrap gap-x-3 text-xs text-muted-foreground">
+                    {entry.deletedAt != null && <span>{t('deletedAt')} · {dates.format(entry.deletedAt * 1000)}</span>}
+                    {entry.item.sizeBytes != null && <span>{formatBytes(entry.item.sizeBytes, locale)}</span>}
+                  </div>
+                </div>
+                {canRestore && controller.can('restore', entry.workingDir) && (
+                  <Button type="button" variant="outline" size="sm" disabled={restore.isPending || list.isFetching}
+                    aria-label={t('restore') + ' ' + entry.item.name} onClick={() => restore.mutate(entry)}>
+                    <Undo2 size={16} />{t(pending ? 'loading' : 'restore')}
+                  </Button>
+                )}
+              </li>
+            )
+          })}
+        </ul>
+      )}
+    </section>
   )
 }

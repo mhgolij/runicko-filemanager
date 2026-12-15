@@ -14,6 +14,7 @@ import {
   useMemo,
   useEffect,
   useRef,
+  useCallback,
   useState,
   type MouseEvent as ReactMouseEvent,
 } from 'react'
@@ -31,6 +32,14 @@ import {
   type AdminContextMenuItem,
   type AdminContextMenuState,
 } from '../overlay/AdminContextMenu.shared.js'
+
+function useToastMessage() {
+  const [toast, setToast] = useState<{ message: string; id: number } | null>(null)
+  const notify = useCallback((message: string | null) => {
+    setToast(previous => message ? { message, id: (previous?.id ?? 0) + 1 } : null)
+  }, [])
+  return [toast, notify] as const
+}
 
 export function useFileBrowserSession({
   type,
@@ -53,10 +62,11 @@ export function useFileBrowserSession({
   const adapter = useFileManagerAdapter()
   const { fetchLfmItems, registerMedia } = adapter
 
+  const [itemSize, setItemSize] = useState(160)
   const [workingDir, setWorkingDir] = useState('')
   const [selected, setSelected] = useState<string[]>([])
-  const [flash, setFlash] = useState<string | null>(null)
-  const [pickError, setPickError] = useState<string | null>(null)
+  const [flash, setFlash] = useToastMessage()
+  const [pickError, setPickError] = useToastMessage()
 
   const [folderOpen, setFolderOpen] = useState(false)
   const [folderName, setFolderName] = useState('')
@@ -110,10 +120,14 @@ export function useFileBrowserSession({
   const {
     listQuery, items, folders, crumbs, paginator, lastPage, rootDir, currentDir,
     page, setPage, sort, setSort, view, setView,
-    keyword, setKeyword, setAppliedKeyword, invalidate,
+    appliedKeyword, refreshList, keyword, setKeyword, setAppliedKeyword, invalidate,
   } = useFileBrowserListing({
     type, disk, workingDir, canBrowse, fetchItems: fetchLfmItems,
   })
+  async function refreshManually() {
+    if (await refreshList()) setFlash(t('listRefreshed'))
+  }
+
   const currentLocation = { type, disk, workingDir: currentDir }
 
   const downloadMutation = useMutation({
@@ -220,7 +234,13 @@ export function useFileBrowserSession({
     })
   }
 
-  const handleItemActivate = (item: LfmItem) => {
+  const handleItemActivate = (item: LfmItem, clickCount: number) => {
+    if (item.is_image) {
+      // Keyboard activation has a click count of zero.
+      if (clickCount === 0 || clickCount === 2) openItem(item)
+      else if (clickCount === 1 && canSelect && !selected.includes(item.name)) toggleSelect(item)
+      return
+    }
     if (canSelect && selectionMode) {
       toggleSelect(item)
       return
@@ -327,7 +347,7 @@ export function useFileBrowserSession({
       label: t('refresh'),
       icon: 'arrows-circle',
       separatorBefore: true,
-      onSelect: invalidate,
+      onSelect: refreshManually,
     },
   ] satisfies AdminContextMenuItem[]).filter(({ id }) => {
     if (id === 'upload') return canUpload
@@ -403,6 +423,8 @@ export function useFileBrowserSession({
     setSort,
     view,
     setView,
+    itemSize,
+    setItemSize,
     keyword,
     setKeyword,
     setAppliedKeyword,
@@ -432,6 +454,8 @@ export function useFileBrowserSession({
     selectionMode,
     setSelectionMode,
     listQuery,
+    appliedKeyword,
+    refreshManually,
     refresh: invalidate,
     items,
     paginator,

@@ -1,11 +1,11 @@
 
 import type { FileManagerFilePolicy } from '../../../config/file-policy.js'
-import { requestFileManagerPicker } from './picker-bus.js'
+import { requestFileManagerPicker, type FileManagerPickerProps } from './picker-bus.js'
 import type { FileManagerDisk } from './disks.js'
 import type { MediaPick } from '../../../api/types/admin/media.js'
 import type { LfmType } from './types.js'
 
-export type OpenFileManagerOptions = {
+export type OpenFileManagerOptions = FileManagerPickerProps & {
   type?: LfmType
   multiple?: boolean
   filePolicy?: FileManagerFilePolicy
@@ -18,8 +18,9 @@ export function openFileManager(
   onPick: (urls: string[]) => void,
   options: OpenFileManagerOptions = {},
 ): void {
-  const { type = 'image', multiple = false, disk, filePolicy, pickAfterUpload, onPickMedia } = options
+  const { type = 'image', multiple = false, disk, filePolicy, pickAfterUpload, onPickMedia, ...appearance } = options
   const opened = requestFileManagerPicker({
+    appearance,
     type,
     multiple,
     disk,

@@ -34,13 +34,13 @@ export function AdminDeleteModal({
     <AdminConfirmModal
       open={open}
       onOpenChange={onOpenChange}
-      tone="danger"
+      tone={reversible ? 'primary' : 'danger'}
       icon="trash"
       title={title ?? t('deleteTitle')}
       description={description}
       details={details}
       warning={reversible ? undefined : t('irreversible')}
-      confirmLabel={confirmLabel ?? t('delete')}
+      confirmLabel={confirmLabel ?? t(reversible ? 'confirm' : 'delete')}
       confirmPendingLabel={t('deleting')}
       pending={pending}
       onConfirm={onConfirm}
