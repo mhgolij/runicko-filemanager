@@ -40,6 +40,7 @@
   "openInTab": "Yeni sekmede aç",
   "deletedAt": "Silinme zamanı",
   "rootFolder": "Kök klasör",
+  "emptyFile": "Bu dosya boş.",
   "previewUnavailable": "Bu dosyanın önizlemesi yok.",
   "uploadSettings": "Yükleme ayarları",
   "unsafeDownload": "İndirme bağlantısı kullanılamıyor.",

@@ -40,6 +40,7 @@
   "openInTab": "在新标签页中打开",
   "deletedAt": "删除时间",
   "rootFolder": "根文件夹",
+  "emptyFile": "此文件为空。",
   "previewUnavailable": "此文件无法预览。",
   "uploadSettings": "上传设置",
   "unsafeDownload": "下载链接不可用。",

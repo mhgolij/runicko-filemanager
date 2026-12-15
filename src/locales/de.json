@@ -40,6 +40,7 @@
   "openInTab": "In neuem Tab öffnen",
   "deletedAt": "Gelöscht am",
   "rootFolder": "Stammordner",
+  "emptyFile": "Diese Datei ist leer.",
   "previewUnavailable": "Für diese Datei ist keine Vorschau verfügbar.",
   "uploadSettings": "Upload-Einstellungen",
   "unsafeDownload": "Der Downloadlink ist nicht verfügbar.",

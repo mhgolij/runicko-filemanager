@@ -16,7 +16,7 @@ import { Input } from '../../../components/ui/input.js'
 import { AdminModal } from '../overlay/AdminModal.js'
 import { FileBrowserConflictSelect } from './FileBrowserConflictSelect.js'
 import { fileManagerErrorMessage } from './file-manager-error.js'
-import { safeFileUrl } from './safe-file-url.js'
+import { FilePreview } from './FilePreview.js'
 import type { FileBrowserSessionController } from './useFileBrowserSession.js'
 
 type ExtraActionsController = Pick<FileBrowserSessionController,
@@ -91,8 +91,13 @@ export function FileBrowserPanels({ controller }: { controller: PanelsController
   let body: ReactNode
   switch (panel.kind) {
     case 'preview':
+      return (
+        <AdminModal open onOpenChange={open => { if (!open) setPanel(null) }} className="sm:max-w-2xl">
+          <FilePreview item={panel.item} />
+        </AdminModal>
+      )
     case 'properties':
-      body = <ItemDetails controller={controller} item={panel.item} preview={panel.kind === 'preview'} />
+      body = <ItemDetails controller={controller} item={panel.item} />
       break
     case 'copy':
       body = <CopyForm controller={controller} items={panel.items} />
@@ -114,32 +119,15 @@ export function FileBrowserPanels({ controller }: { controller: PanelsController
   )
 }
 
-function ItemDetails({ controller, item, preview }: {
+function ItemDetails({ controller, item }: {
   controller: ItemDetailsController
   item: LfmItem
-  preview: boolean
 }) {
   const { t, locale } = useFileManagerConfig()
   const { disk, workingDir } = controller.currentLocation
-  const url = preview && item.url ? safeFileUrl(item.url) : undefined
-  const pdf = item.mimeType === 'application/pdf' || (!item.mimeType && /\.pdf$/i.test(item.name))
   const date = (time: number) => new Intl.DateTimeFormat(locale, {
     dateStyle: 'medium', timeStyle: 'short',
   }).format(time * 1000)
-
-  if (preview) {
-    return (
-      <div className="space-y-3">
-        <p dir="auto" className="break-all text-sm">{item.name}</p>
-        {url && item.is_image ? (
-          <img src={url} alt={item.name} className="mx-auto max-h-[65vh] max-w-full object-contain" />
-        ) : url && pdf ? (
-          <iframe src={url} title={item.name} sandbox="" className="h-[60vh] w-full rounded-md border" />
-        ) : <p role="status">{t('previewUnavailable')}</p>}
-        {url && <a href={url} target="_blank" rel="noopener noreferrer" className="text-sm text-primary underline">{t('openInTab')}</a>}
-      </div>
-    )
-  }
 
   const details = [
     [t('name'), item.name],

@@ -40,6 +40,7 @@
   "openInTab": "Open in new tab",
   "deletedAt": "Deleted",
   "rootFolder": "Root folder",
+  "emptyFile": "This file is empty.",
   "previewUnavailable": "Preview is unavailable for this file.",
   "uploadSettings": "Upload settings",
   "unsafeDownload": "Download URL is unavailable.",

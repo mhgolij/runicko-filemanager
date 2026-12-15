@@ -40,6 +40,7 @@
   "openInTab": "Abrir em nova aba",
   "deletedAt": "Excluído em",
   "rootFolder": "Pasta raiz",
+  "emptyFile": "Este arquivo está vazio.",
   "previewUnavailable": "A prévia deste arquivo não está disponível.",
   "uploadSettings": "Configurações de envio",
   "unsafeDownload": "O link de download não está disponível.",

@@ -40,6 +40,7 @@
   "openInTab": "بازکردن در تب جدید",
   "deletedAt": "زمان حذف",
   "rootFolder": "پوشهٔ ریشه",
+  "emptyFile": "این فایل خالی است.",
   "previewUnavailable": "پیش‌نمایش برای این فایل در دسترس نیست.",
   "uploadSettings": "تنظیمات آپلود",
   "unsafeDownload": "آدرس دانلود در دسترس نیست.",
