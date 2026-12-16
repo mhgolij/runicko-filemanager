@@ -4,7 +4,7 @@ import { Dialog } from 'radix-ui'
 import { useState } from 'react'
 import { formatBytes } from '../../../config/format-bytes.js'
 import { useFileManagerConfig } from '../../../provider.js'
-import type { LfmItem } from '../../lib/filemanager/types.js'
+import type { FileManagerItem } from '../../lib/filemanager/types.js'
 import { safeFileUrl } from './safe-file-url.js'
 
 const maxTextBytes = 1024 * 1024
@@ -28,7 +28,7 @@ async function readText(url: string, signal: AbortSignal) {
   }
 }
 
-export function FilePreview({ item }: { item: LfmItem }) {
+export function FilePreview({ item }: { item: FileManagerItem }) {
   const { t, locale } = useFileManagerConfig()
   const url = item.url && safeFileUrl(item.url)
   const mime = item.mimeType?.split(';')[0].toLowerCase()

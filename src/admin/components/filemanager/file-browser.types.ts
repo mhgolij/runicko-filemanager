@@ -1,12 +1,12 @@
 import type { FileManagerFilePolicy } from '../../../config/file-policy.js'
 import type { FileManagerDisk } from '../../lib/filemanager/disks.js'
 import type { MediaPick } from '../../../api/types/admin/media.js'
-import type { LfmItem, LfmType } from '../../lib/filemanager/types.js'
+import type { FileManagerItem, FileManagerType } from '../../lib/filemanager/types.js'
 
 export type AdminFileBrowserMode = 'page' | 'picker'
 
 export type AdminFileBrowserProps = {
-  type: LfmType
+  type: FileManagerType
   disk?: FileManagerDisk
   mode?: AdminFileBrowserMode
   multiple?: boolean
@@ -19,6 +19,6 @@ export type AdminFileBrowserProps = {
 }
 
 export type FileBrowserPanel =
-  | { kind: 'preview' | 'properties'; item: LfmItem }
-  | { kind: 'copy'; items: LfmItem[] }
+  | { kind: 'preview' | 'properties'; item: FileManagerItem }
+  | { kind: 'copy'; items: FileManagerItem[] }
   | { kind: 'search' | 'trash' }

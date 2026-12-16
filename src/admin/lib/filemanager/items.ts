@@ -1,10 +1,10 @@
-import type { LfmItem } from './types.js'
+import type { FileManagerItem } from './types.js'
 
-export function isLfmFolder(item: LfmItem): boolean {
+export function isFolder(item: FileManagerItem): boolean {
   return !item.is_file
 }
 
-export function resolveLfmMediaUrl(
+export function resolveMediaUrl(
   url: string | null | undefined,
   cacheBust?: number | null,
 ): string {
@@ -18,13 +18,13 @@ export function resolveLfmMediaUrl(
   return `${base}${separator}t=${cacheBust}${hash}`
 }
 
-export function lfmParentDir(workingDir: string): string {
+export function getParentDirectory(workingDir: string): string {
   const parts = workingDir.split('/').filter(Boolean)
   parts.pop()
   return `/${parts.join('/')}`
 }
 
-export function lfmBreadcrumbs(workingDir: string): { label: string; path: string }[] {
+export function getBreadcrumbs(workingDir: string): { label: string; path: string }[] {
   const parts = workingDir.split('/').filter(Boolean)
   const crumbs: { label: string; path: string }[] = []
   let acc = ''

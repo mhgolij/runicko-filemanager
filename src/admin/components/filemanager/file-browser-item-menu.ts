@@ -1,14 +1,14 @@
 import type { Translate } from '../../../config/messages.js'
 import type { FileManagerOperation } from '../../../config/permissions.js'
-import { isLfmFolder, resolveLfmMediaUrl } from '../../lib/filemanager/items.js'
-import type { LfmItem } from '../../lib/filemanager/types.js'
+import { isFolder, resolveMediaUrl } from '../../lib/filemanager/items.js'
+import type { FileManagerItem } from '../../lib/filemanager/types.js'
 import type { AdminContextMenuItem } from '../overlay/AdminContextMenu.shared.js'
 import type { AdminFileBrowserMode, FileBrowserPanel } from './file-browser.types.js'
 
 interface ItemMenuOptions {
-  item: LfmItem
+  item: FileManagerItem
   selection: string[]
-  selectedItems: LfmItem[]
+  selectedItems: FileManagerItem[]
   mode: AdminFileBrowserMode
   t: Translate
   canOperate: (operation: FileManagerOperation) => boolean
@@ -17,11 +17,11 @@ interface ItemMenuOptions {
   canCopyItems: boolean
   isDownloading: boolean
   goTo: (path: string) => void
-  openItem: (item: LfmItem) => void
+  openItem: (item: FileManagerItem) => void
   setFlash: (message: string) => void
   setPanel: (panel: FileBrowserPanel) => void
-  download: (items: LfmItem[]) => void
-  beginRename: (items: LfmItem[]) => void
+  download: (items: FileManagerItem[]) => void
+  beginRename: (items: FileManagerItem[]) => void
   beginMove: (names: string[]) => void
   beginDelete: (names: string[]) => void
 }
@@ -31,7 +31,7 @@ export function buildItemMenu({
   canDownloadItems, canCopyItems, isDownloading, goTo, openItem, setFlash,
   setPanel, download, beginRename, beginMove, beginDelete,
 }: ItemMenuOptions): AdminContextMenuItem[] {
-  const folder = isLfmFolder(item)
+  const folder = isFolder(item)
   const targets = selection.includes(item.name) && selection.length > 1 ? selection : [item.name]
   const multi = targets.length > 1
   const targetItems = multi ? selectedItems : [item]
@@ -67,7 +67,7 @@ export function buildItemMenu({
       icon: 'link',
       onSelect: () => {
         if (!canOperate('copyPath')) return
-        void navigator.clipboard.writeText(resolveLfmMediaUrl(item.url))
+        void navigator.clipboard.writeText(resolveMediaUrl(item.url))
         setFlash(t('pathCopied'))
       },
     })

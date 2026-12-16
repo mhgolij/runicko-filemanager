@@ -1,7 +1,27 @@
 {
   "name": "runicko-filemanager",
   "version": "0.1.0",
-  "description": "RTL React file browser and picker with a pluggable storage adapter",
+  "description": "React file manager and media picker with drag-and-drop uploads, image previews, multilingual RTL and LTR support, and a typed storage adapter.",
+  "author": "mhgolij",
+  "keywords": [
+    "runicko",
+    "react",
+    "react-file-manager",
+    "file-manager",
+    "file-browser",
+    "file-picker",
+    "image-picker",
+    "media-library",
+    "file-upload",
+    "drag-and-drop",
+    "typescript",
+    "rtl",
+    "i18n"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mhgolij/runicko-filemanager.git"
+  },
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -21,7 +41,7 @@
   "sideEffects": [
     "**/*.css"
   ],
-  "license": "UNLICENSED",
+  "license": "MIT-0",
   "scripts": {
     "build": "tsc -p tsconfig.json && node scripts/build.mjs",
     "prepack": "npm run build",

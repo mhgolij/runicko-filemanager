@@ -7,8 +7,8 @@ import {
   type MouseEvent as ReactMouseEvent,
   type TouchEvent as ReactTouchEvent,
 } from 'react'
-import { isLfmFolder, resolveLfmMediaUrl } from '../../lib/filemanager/items.js'
-import type { LfmItem } from '../../lib/filemanager/types.js'
+import { isFolder, resolveMediaUrl } from '../../lib/filemanager/items.js'
+import type { FileManagerItem } from '../../lib/filemanager/types.js'
 import { FileManagerIcon } from '../../../components/icons.js'
 import { cn } from '../../../lib/utils.js'
 
@@ -97,7 +97,7 @@ export function FileCard({
   onOpen,
   onContextMenu,
 }: {
-  item: LfmItem
+  item: FileManagerItem
   selected: boolean
   selectionMode: boolean
   showPreview: boolean
@@ -106,10 +106,10 @@ export function FileCard({
   onContextMenu: (event: ReactMouseEvent) => void
 }) {
   const { locale, t } = useFileManagerConfig()
-  const folder = isLfmFolder(item)
+  const folder = isFolder(item)
   const [broken, setBroken] = useState(false)
-  const previewSrc = resolveLfmMediaUrl(item.thumb_url || item.url, item.time)
-  const fullSrc = resolveLfmMediaUrl(item.url, item.time)
+  const previewSrc = resolveMediaUrl(item.thumb_url || item.url, item.time)
+  const fullSrc = resolveMediaUrl(item.url, item.time)
   const press = useItemPressHandlers(onContextMenu)
 
   const activate = (event: ReactMouseEvent) => {
@@ -124,7 +124,7 @@ export function FileCard({
 
   return (
     <div
-      data-lfm-item=""
+      data-file-manager-item=""
       className={cn(
         'group relative flex flex-col overflow-hidden rounded-xl border bg-background transition-colors select-none',
         selected
@@ -224,7 +224,7 @@ export function FileRow({
   onOpen,
   onContextMenu,
 }: {
-  item: LfmItem
+  item: FileManagerItem
   selected: boolean
   selectionMode: boolean
   showPreview: boolean
@@ -233,12 +233,12 @@ export function FileRow({
   onContextMenu: (event: ReactMouseEvent) => void
 }) {
   const { locale, t } = useFileManagerConfig()
-  const folder = isLfmFolder(item)
+  const folder = isFolder(item)
   const press = useItemPressHandlers(onContextMenu)
 
   return (
     <tr
-      data-lfm-item=""
+      data-file-manager-item=""
       className={cn('border-b border-border/60 select-none', selected && 'bg-primary/5')}
       onContextMenu={press.onContextMenu}
       onTouchStart={press.onTouchStart}
@@ -281,14 +281,14 @@ export function FileRow({
             <FileManagerIcon icon="folder" className="text-amber-500" />
           ) : showPreview && item.is_image ? (
             <img
-              src={resolveLfmMediaUrl(item.thumb_url || item.url, item.time)}
+              src={resolveMediaUrl(item.thumb_url || item.url, item.time)}
               alt=""
               className="pointer-events-none size-[1em] shrink-0 rounded object-cover"
               draggable={false}
               onError={(event) => {
                 const img = event.currentTarget
-                if (item.url && img.src !== resolveLfmMediaUrl(item.url, item.time)) {
-                  img.src = resolveLfmMediaUrl(item.url, item.time)
+                if (item.url && img.src !== resolveMediaUrl(item.url, item.time)) {
+                  img.src = resolveMediaUrl(item.url, item.time)
                   return
                 }
                 img.style.display = 'none'

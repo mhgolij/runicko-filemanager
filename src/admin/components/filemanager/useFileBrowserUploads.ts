@@ -1,6 +1,6 @@
 import { filePolicyMessage } from './file-policy-message.js'
 import type { FileManagerConflictPolicy } from '../../../api/types/admin/filemanager.js'
-import type { LfmItem } from '../../lib/filemanager/types.js'
+import type { FileManagerItem } from '../../lib/filemanager/types.js'
 import { checkFilePolicy } from '../../../config/file-policy.js'
 import { useFileManagerAdapter, useFileManagerConfig } from '../../../provider.js'
 import { useCallback, useEffect, useRef, useState } from 'react'
@@ -32,7 +32,7 @@ function useUploadProgress(): UploadProgress {
 
 export function useFileBrowserUploads(options: FileBrowserUploadOptions) {
   const { type, disk, filePolicy, requirePermission, workingDir, invalidate, onMessage } = options
-  const { uploadLfmFiles, uploadCapabilities } = useFileManagerAdapter()
+  const { uploadFiles, uploadCapabilities } = useFileManagerAdapter()
   const settings = useFileManagerConfig()
   const { t } = settings
   const progress = useUploadProgress()
@@ -41,7 +41,7 @@ export function useFileBrowserUploads(options: FileBrowserUploadOptions) {
   const [retryQueue, setRetryQueue] = useState<{
     directory: string
     files: File[]
-    uploaded: LfmItem[]
+    uploaded: FileManagerItem[]
   } | null>(null)
   const activeUpload = useRef<AbortController | null>(null)
 
@@ -53,7 +53,7 @@ export function useFileBrowserUploads(options: FileBrowserUploadOptions) {
   )
 
   const uploadMutation = useMutation({
-    mutationFn: async ({ files, alreadyUploaded = [] }: { files: File[]; alreadyUploaded?: LfmItem[] }) => {
+    mutationFn: async ({ files, alreadyUploaded = [] }: { files: File[]; alreadyUploaded?: FileManagerItem[] }) => {
       requirePermission('upload')
       const metadata = files.map((file) => ({ name: file.name, mimeType: file.type, sizeBytes: file.size }))
       const violation = checkFilePolicy(metadata, filePolicy, type === 'image')
@@ -76,7 +76,7 @@ export function useFileBrowserUploads(options: FileBrowserUploadOptions) {
 
       try {
         if (!uploadCapabilities?.perFile) {
-          const items = await uploadLfmFiles({ ...input, files, onProgress: setUploadPercent })
+          const items = await uploadFiles({ ...input, files, onProgress: setUploadPercent })
           return { items: items ?? [], cancelled: false }
         }
 
@@ -90,7 +90,7 @@ export function useFileBrowserUploads(options: FileBrowserUploadOptions) {
           }
           setUploadLabel(t('uploadingFileName', { name: file.name }))
           try {
-            const items = await uploadLfmFiles({
+            const items = await uploadFiles({
               ...input,
               files: [file],
               onProgress: (percent) => setUploadPercent(Math.round((index * 100 + percent) / files.length)),

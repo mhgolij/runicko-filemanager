@@ -86,7 +86,7 @@ export function FileBrowserItems({ controller }: FileBrowserItemsProps) {
           if (canUpload) uploadFiles(files)
         }}
         onContextMenu={(event) => {
-          if ((event.target as HTMLElement).closest('[data-lfm-item]')) return
+          if ((event.target as HTMLElement).closest('[data-file-manager-item]')) return
           openAdminContextMenu(event, buildEmptyMenu(), setContextMenu)
         }}
       >

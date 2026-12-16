@@ -1,10 +1,10 @@
 import type { FileManagerOperation } from '../../../config/permissions.js'
 import type { FileManagerDisk } from '../../lib/filemanager/disks.js'
-import type { LfmType } from '../../lib/filemanager/types.js'
+import type { FileManagerType } from '../../lib/filemanager/types.js'
 import type { FileManagerFilePolicy } from '../../../config/file-policy.js'
 
 export interface FileBrowserUploadOptions {
-  type: LfmType
+  type: FileManagerType
   disk: FileManagerDisk
   filePolicy: FileManagerFilePolicy
   canExtractZip: boolean

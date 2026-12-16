@@ -29,7 +29,7 @@ export function useZipExtraction({
   const [legacyStorageZip, setLegacyStorageZip] = useState(true)
 
 
-  const zipExtractMode: ZipExtractMode = legacyZip && legacyStorageZip ? 'legacy_storage' : 'lfm'
+  const zipExtractMode: ZipExtractMode = legacyZip && legacyStorageZip ? 'legacy_storage' : 'file_manager'
 
   const zipMutation = useMutation({
     mutationFn: (file: File) => {

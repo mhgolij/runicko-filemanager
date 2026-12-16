@@ -20,12 +20,12 @@ import {
 } from 'react'
 import { useMutation } from '@tanstack/react-query'
 import {
-  isLfmFolder,
-  resolveLfmMediaUrl,
+  isFolder,
+  resolveMediaUrl,
 } from '../../lib/filemanager/items.js'
 
 import { useFileManagerAdapter, useFileManagerConfig } from '../../../provider.js'
-import type { LfmItem } from '../../lib/filemanager/types.js'
+import type { FileManagerItem } from '../../lib/filemanager/types.js'
 
 import {
   openAdminContextMenu,
@@ -60,7 +60,7 @@ export function useFileBrowserSession({
   const zipInputRef = useRef<HTMLInputElement>(null)
 
   const adapter = useFileManagerAdapter()
-  const { fetchLfmItems, registerMedia } = adapter
+  const { fetchItems, registerMedia } = adapter
 
   const [itemSize, setItemSize] = useState(160)
   const [workingDir, setWorkingDir] = useState('')
@@ -72,7 +72,7 @@ export function useFileBrowserSession({
   const [folderName, setFolderName] = useState('')
   const [renameOpen, setRenameOpen] = useState(false)
   const [renameValue, setRenameValue] = useState('')
-  const [renameTargets, setRenameTargets] = useState<LfmItem[]>([])
+  const [renameTargets, setRenameTargets] = useState<FileManagerItem[]>([])
   const [deleteOpen, setDeleteOpen] = useState(false)
   const [moveOpen, setMoveOpen] = useState(false)
   const [moveTarget, setMoveTarget] = useState('')
@@ -91,8 +91,8 @@ export function useFileBrowserSession({
   const canPick = canBrowse && allowed('pick')
   const canView = canBrowse && allowed('view')
   const canSelect = (mode === 'page' && (
-    (Boolean(adapter.downloadLfmItems) && allowed('download')) ||
-    (Boolean(adapter.copyLfmItems) && allowed('copy'))
+    (Boolean(adapter.downloadItems) && allowed('download')) ||
+    (Boolean(adapter.copyItems) && allowed('copy'))
   )) || canRename || canMove || canDelete || (mode === 'picker' && canPick)
 
   useEffect(() => {
@@ -122,7 +122,7 @@ export function useFileBrowserSession({
     page, setPage, sort, setSort, view, setView,
     appliedKeyword, refreshList, keyword, setKeyword, setAppliedKeyword, invalidate,
   } = useFileBrowserListing({
-    type, disk, workingDir, canBrowse, fetchItems: fetchLfmItems,
+    type, disk, workingDir, canBrowse, fetchItems,
   })
   async function refreshManually() {
     if (await refreshList()) setFlash(t('listRefreshed'))
@@ -131,10 +131,10 @@ export function useFileBrowserSession({
   const currentLocation = { type, disk, workingDir: currentDir }
 
   const downloadMutation = useMutation({
-    mutationFn: async (items: LfmItem[]) => {
+    mutationFn: async (items: FileManagerItem[]) => {
       requirePermission('download')
-      const result = adapter.downloadLfmItems
-        ? await adapter.downloadLfmItems({ ...currentLocation, items })
+      const result = adapter.downloadItems
+        ? await adapter.downloadItems({ ...currentLocation, items })
         : { url: items[0]?.url, filename: items[0]?.name }
       const url = result.url && safeFileUrl(result.url)
       if (!url) throw new Error(t('unsafeDownload'))
@@ -222,7 +222,7 @@ export function useFileBrowserSession({
     setSelectionMode(false)
   }
 
-  const toggleSelect = (item: LfmItem) => {
+  const toggleSelect = (item: FileManagerItem) => {
     setSelected((prev) => {
       if (prev.includes(item.name)) {
         const next = prev.filter((name) => name !== item.name)
@@ -234,7 +234,7 @@ export function useFileBrowserSession({
     })
   }
 
-  const handleItemActivate = (item: LfmItem, clickCount: number) => {
+  const handleItemActivate = (item: FileManagerItem, clickCount: number) => {
     if (item.is_image) {
       // Keyboard activation has a click count of zero.
       if (clickCount === 0 || clickCount === 2) openItem(item)
@@ -248,7 +248,7 @@ export function useFileBrowserSession({
     openItem(item)
   }
 
-  const emitPicks = (fileItems: LfmItem[]) => emitFileBrowserPicks({
+  const emitPicks = (fileItems: FileManagerItem[]) => emitFileBrowserPicks({
     fileItems,
     multiple,
     imagesOnly: type === 'image',
@@ -263,7 +263,7 @@ export function useFileBrowserSession({
     onPickMedia,
   })
 
-  const uploadFiles = (files: File[], alreadyUploaded?: LfmItem[]) => {
+  const uploadFiles = (files: File[], alreadyUploaded?: FileManagerItem[]) => {
     if (!canOperate('upload') || uploadMutation.isPending || zipInFlight) return
     setFlash(null)
     setPickError(null)
@@ -276,8 +276,8 @@ export function useFileBrowserSession({
     })
   }
 
-  const openItem = (item: LfmItem) => {
-    if (isLfmFolder(item)) {
+  const openItem = (item: FileManagerItem) => {
+    if (isFolder(item)) {
       goTo(item.url)
       return
     }
@@ -286,7 +286,7 @@ export function useFileBrowserSession({
       return
     }
     if (!canOperate('view')) return
-    window.open(resolveLfmMediaUrl(item.url), '_blank', 'noopener,noreferrer')
+    window.open(resolveMediaUrl(item.url), '_blank', 'noopener,noreferrer')
   }
 
   const confirmPick = () => {
@@ -295,7 +295,7 @@ export function useFileBrowserSession({
     void emitPicks(multiple ? fileItems : fileItems.slice(0, 1))
   }
 
-  const beginRename = (targets: LfmItem[]) => {
+  const beginRename = (targets: FileManagerItem[]) => {
     const item = targets[0]
     if (!item || renameMutation.isPending) return
     if (!canOperate('rename')) return
@@ -356,7 +356,7 @@ export function useFileBrowserSession({
     return true
   })
 
-  const onItemContextMenu = (event: ReactMouseEvent, item: LfmItem) => {
+  const onItemContextMenu = (event: ReactMouseEvent, item: FileManagerItem) => {
     if (!can('browse', workingDir)) return
     const menu = buildItemMenu({
       item,
@@ -366,8 +366,8 @@ export function useFileBrowserSession({
       t,
       canOperate,
       canBrowseFolder: (path) => can('browse', path),
-      canDownloadItems: Boolean(adapter.downloadLfmItems),
-      canCopyItems: Boolean(adapter.copyLfmItems),
+      canDownloadItems: Boolean(adapter.downloadItems),
+      canCopyItems: Boolean(adapter.copyItems),
       isDownloading: downloadMutation.isPending,
       goTo,
       openItem,

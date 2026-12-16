@@ -8,7 +8,7 @@ export function FileBrowserDiskUsage({ disk }: { disk: FileManagerDisk }) {
   const { fetchDiskUsage } = useFileManagerAdapter()
   const { locale, t } = useFileManagerConfig()
   const { data, isError, isFetching, refetch } = useQuery({
-    queryKey: ['admin-lfm', disk, 'usage'],
+    queryKey: ['file-manager', disk, 'usage'],
     queryFn: fetchDiskUsage ? () => fetchDiskUsage(disk) : skipToken,
     staleTime: 30_000,
     retry: false,

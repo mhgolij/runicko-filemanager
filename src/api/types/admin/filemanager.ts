@@ -1,12 +1,12 @@
 import type { FileManagerDisk } from '../../../admin/lib/filemanager/disks.js'
-import type { LfmItem, LfmSort, LfmType, LfmView } from '../../../admin/lib/filemanager/types.js'
+import type { FileManagerItem, FileManagerSort, FileManagerType, FileManagerView } from '../../../admin/lib/filemanager/types.js'
 
 export type BrowseParams = {
-  type: LfmType
+  type: FileManagerType
   workingDir?: string
   page?: number
-  sort?: LfmSort
-  view?: LfmView
+  sort?: FileManagerSort
+  view?: FileManagerView
   keyword?: string
   disk?: FileManagerDisk
 }
@@ -15,14 +15,14 @@ export type UploadProgressHandler = (percent: number) => void
 
 export type ZipExtractJobStatus = 'pending' | 'processing' | 'completed' | 'failed'
 
-export type ZipExtractMode = 'lfm' | 'legacy_storage' | 'auto'
+export type ZipExtractMode = 'file_manager' | 'legacy_storage' | 'auto'
 
 export type ZipExtractJob = {
   id: number
   status: ZipExtractJobStatus
   status_label: string
   disk: string
-  lfm_type: string
+  file_manager_type: string
   extract_mode: ZipExtractMode | string
   working_dir: string
   original_name: string | null
@@ -49,13 +49,13 @@ export interface FileManagerDiskUsage {
 export type FileManagerConflictPolicy = 'replace' | 'keepBoth' | 'skip'
 
 export interface FileManagerLocation {
-  type: LfmType
+  type: FileManagerType
   disk: FileManagerDisk
   workingDir: string
 }
 
 export interface FileManagerItemSelection extends FileManagerLocation {
-  items: LfmItem[]
+  items: FileManagerItem[]
 }
 
 export interface FileManagerSearch extends FileManagerLocation {
@@ -70,13 +70,13 @@ export interface FileManagerSearch extends FileManagerLocation {
 }
 
 export interface FileManagerSearchResult {
-  item: LfmItem
+  item: FileManagerItem
   workingDir: string
 }
 
 export interface FileManagerTrashEntry {
   id: string
-  item: LfmItem
+  item: FileManagerItem
   workingDir: string
   deletedAt?: number
 }

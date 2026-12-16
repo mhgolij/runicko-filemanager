@@ -1,6 +1,6 @@
-import type { LfmItem } from '../../lib/filemanager/types.js'
+import type { FileManagerItem } from '../../lib/filemanager/types.js'
 
-type Target = Pick<LfmItem, 'name' | 'is_file'>
+type Target = Pick<FileManagerItem, 'name' | 'is_file'>
 
 export function splitName({ name, is_file }: Target) {
   const dot = is_file ? name.lastIndexOf('.') : -1

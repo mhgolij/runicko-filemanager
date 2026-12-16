@@ -2,12 +2,12 @@ import type { FileManagerAdapter } from '../../api/filemanager.api.js'
 import type { MediaPick } from '../../../api/types/admin/media.js'
 import { checkFilePolicy, type FileManagerFilePolicy } from '../../../config/file-policy.js'
 import type { Translate } from '../../../config/messages.js'
-import { resolveLfmMediaUrl } from '../../lib/filemanager/items.js'
-import type { LfmItem } from '../../lib/filemanager/types.js'
+import { resolveMediaUrl } from '../../lib/filemanager/items.js'
+import type { FileManagerItem } from '../../lib/filemanager/types.js'
 import { filePolicyMessage } from './file-policy-message.js'
 
 interface PickOptions {
-  fileItems: readonly LfmItem[]
+  fileItems: readonly FileManagerItem[]
   multiple: boolean
   imagesOnly: boolean
   filePolicy: FileManagerFilePolicy
@@ -37,7 +37,7 @@ export async function emitFileBrowserPicks({
     return
   }
 
-  const candidates = files.map((item) => ({ item, url: resolveLfmMediaUrl(item.url) }))
+  const candidates = files.map((item) => ({ item, url: resolveMediaUrl(item.url) }))
   const missingUrl = candidates.find(({ url }) => !url)
   if (missingUrl) {
     setPickError(t('fileUrlUnavailable', { name: missingUrl.item.name }))

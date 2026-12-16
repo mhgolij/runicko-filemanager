@@ -1,5 +1,5 @@
 import type { FileManagerDisk } from '../admin/lib/filemanager/disks.js'
-import type { LfmType } from '../admin/lib/filemanager/types.js'
+import type { FileManagerType } from '../admin/lib/filemanager/types.js'
 
 export type FileManagerOperation =
   | 'browse'
@@ -24,7 +24,7 @@ export type FileManagerOperation =
 
 export interface FileManagerPermissionContext {
   disk: FileManagerDisk
-  type: LfmType
+  type: FileManagerType
   mode: 'page' | 'picker'
   workingDir: string
 }

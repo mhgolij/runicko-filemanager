@@ -1,5 +1,5 @@
 import type { FileManagerFilePolicy } from '../../../config/file-policy.js'
-import type { LfmType } from './types.js'
+import type { FileManagerType } from './types.js'
 import type { FileManagerDisk } from './disks.js'
 import type { MediaPick } from '../../../api/types/admin/media.js'
 
@@ -17,7 +17,7 @@ export type FileManagerPickerProps = {
 
 export type FileManagerPickerRequest = {
   appearance: FileManagerPickerProps
-  type: LfmType
+  type: FileManagerType
   multiple: boolean
   filePolicy?: FileManagerFilePolicy
   pickAfterUpload?: boolean

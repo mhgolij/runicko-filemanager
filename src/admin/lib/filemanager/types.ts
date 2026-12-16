@@ -1,7 +1,7 @@
 
-export type LfmType = 'image' | 'file'
+export type FileManagerType = 'image' | 'file'
 
-export type LfmItem = {
+export type FileManagerItem = {
   name: string
   url: string
   path?: string
@@ -14,8 +14,8 @@ export type LfmItem = {
   sizeBytes?: number | null
 }
 
-export type LfmItemsResponse = {
-  items: LfmItem[]
+export type FileManagerItemsResponse = {
+  items: FileManagerItem[]
   paginator: {
     current_page: number
     total: number
@@ -25,5 +25,5 @@ export type LfmItemsResponse = {
   working_dir: string
 }
 
-export type LfmSort = 'alphabetic' | 'time'
-export type LfmView = 'grid' | 'list'
+export type FileManagerSort = 'alphabetic' | 'time'
+export type FileManagerView = 'grid' | 'list'

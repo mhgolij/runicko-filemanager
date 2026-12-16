@@ -1,29 +1,29 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { skipToken, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { FileManagerAdapter } from '../../api/filemanager.api.js'
-import { isLfmFolder, lfmBreadcrumbs } from '../../lib/filemanager/items.js'
-import type { LfmItem, LfmSort, LfmType, LfmView } from '../../lib/filemanager/types.js'
+import { isFolder, getBreadcrumbs } from '../../lib/filemanager/items.js'
+import type { FileManagerItem, FileManagerSort, FileManagerType, FileManagerView } from '../../lib/filemanager/types.js'
 
 interface ListingOptions {
-  type: LfmType
+  type: FileManagerType
   disk: string
   workingDir: string
   canBrowse: boolean
-  fetchItems: FileManagerAdapter['fetchLfmItems']
+  fetchItems: FileManagerAdapter['fetchItems']
 }
 
-const EMPTY_ITEMS: LfmItem[] = []
+const EMPTY_ITEMS: FileManagerItem[] = []
 
 export function useFileBrowserListing({ type, disk, workingDir, canBrowse, fetchItems }: ListingOptions) {
   const queryClient = useQueryClient()
   const [rootDir, setRootDir] = useState<string | null>(null)
   const [page, setPage] = useState(1)
-  const [sort, setSort] = useState<LfmSort>('alphabetic')
-  const [view, setView] = useState<LfmView>('grid')
+  const [sort, setSort] = useState<FileManagerSort>('alphabetic')
+  const [view, setView] = useState<FileManagerView>('grid')
   const [keyword, setKeyword] = useState('')
   const [appliedKeyword, setAppliedKeyword] = useState('')
 
-  const queryKey = ['admin-lfm', disk, type, workingDir, page, sort, view, appliedKeyword] as const
+  const queryKey = ['file-manager', disk, type, workingDir, page, sort, view, appliedKeyword] as const
 
   const listQuery = useQuery({
     queryKey,
@@ -46,11 +46,11 @@ export function useFileBrowserListing({ type, disk, workingDir, canBrowse, fetch
   const items = listQuery.data?.items ?? EMPTY_ITEMS
   const paginator = listQuery.data?.paginator
   const currentDir = listQuery.data?.working_dir || workingDir
-  const crumbs = useMemo(() => lfmBreadcrumbs(currentDir), [currentDir])
-  const folders = useMemo(() => items.filter((item) => isLfmFolder(item)), [items])
+  const crumbs = useMemo(() => getBreadcrumbs(currentDir), [currentDir])
+  const folders = useMemo(() => items.filter((item) => isFolder(item)), [items])
 
   const invalidate = useCallback(() => {
-    void queryClient.invalidateQueries({ queryKey: ['admin-lfm', disk] })
+    void queryClient.invalidateQueries({ queryKey: ['file-manager', disk] })
   }, [queryClient, disk])
 
   const lastPage = paginator
@@ -59,7 +59,7 @@ export function useFileBrowserListing({ type, disk, workingDir, canBrowse, fetch
 
   return {
     async refreshList() {
-      await queryClient.invalidateQueries({ queryKey: ['admin-lfm', disk] })
+      await queryClient.invalidateQueries({ queryKey: ['file-manager', disk] })
       const state = queryClient.getQueryState(queryKey)
       return state?.status === 'success' && !state.isInvalidated
     },

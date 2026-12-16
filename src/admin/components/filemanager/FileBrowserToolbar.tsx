@@ -1,5 +1,5 @@
 import { useFileManagerConfig } from '../../../provider.js'
-import { lfmParentDir } from '../../lib/filemanager/items.js'
+import { getParentDirectory } from '../../lib/filemanager/items.js'
 
 import { Button } from '../../../components/ui/button.js'
 import { Input } from '../../../components/ui/input.js'
@@ -105,7 +105,7 @@ export function FileBrowserToolbar({ controller }: FileBrowserToolbarProps) {
     busy,
     currentDir,
   } = controller
-  const parentDir = lfmParentDir(listQuery.data?.working_dir || workingDir)
+  const parentDir = getParentDirectory(listQuery.data?.working_dir || workingDir)
   return (
     <>
       <div className="flex flex-wrap items-center gap-2">

@@ -3,12 +3,12 @@ import { useMutation } from '@tanstack/react-query'
 import type { Translate } from '../../../config/messages.js'
 import type { FileManagerOperation } from '../../../config/permissions.js'
 import { useFileManagerAdapter } from '../../../provider.js'
-import type { LfmItem, LfmType } from '../../lib/filemanager/types.js'
+import type { FileManagerItem, FileManagerType } from '../../lib/filemanager/types.js'
 
 interface FileBrowserMutationOptions {
-  location: { type: LfmType; disk: string; workingDir: string }
+  location: { type: FileManagerType; disk: string; workingDir: string }
   folderName: string
-  renameTargets: LfmItem[]
+  renameTargets: FileManagerItem[]
   renameValue: string
   moveTarget: string
   selected: string[]
@@ -28,12 +28,12 @@ export function useFileBrowserMutations({
   t, requirePermission, invalidate, setFlash, clearSelection,
   onFolderCreated, onRenamed, onDeleted, onMoved,
 }: FileBrowserMutationOptions) {
-  const { fetchLfmItems, createLfmFolder, renameLfmItem, deleteLfmItems, moveLfmItems } = useFileManagerAdapter()
+  const { fetchItems, createFolder, renameItem, deleteItems, moveItems } = useFileManagerAdapter()
 
   const folderMutation = useMutation({
     mutationFn: () => {
       requirePermission('createFolder')
-      return createLfmFolder({
+      return createFolder({
         ...location,
         name: folderName.trim(),
       })
@@ -52,21 +52,21 @@ export function useFileBrowserMutations({
       if (!first) throw new Error(t('nothingSelected'))
       const base = renameValue.trim()
       if (renameTargets.length === 1) {
-        await renameLfmItem({ ...location, file: first.name, newName: base })
+        await renameItem({ ...location, file: first.name, newName: base })
         return
       }
 
       const existing: string[] = []
       let lastPage = 1
       for (let page = 1; page <= lastPage; page++) {
-        const { items, paginator } = await fetchLfmItems({
+        const { items, paginator } = await fetchItems({
           ...location, page, sort: 'alphabetic', view: 'grid', keyword: '',
         })
         existing.push(...items.map(item => item.name))
         if (paginator) lastPage = Math.ceil(paginator.total / Math.max(1, paginator.per_page))
       }
       for (const change of planRename(renameTargets, base, existing)) {
-        if (change.file !== change.newName) await renameLfmItem({ ...location, ...change })
+        if (change.file !== change.newName) await renameItem({ ...location, ...change })
       }
     },
     onError: () => {
@@ -87,7 +87,7 @@ export function useFileBrowserMutations({
   const deleteMutation = useMutation({
     mutationFn: () => {
       requirePermission('delete')
-      return deleteLfmItems({
+      return deleteItems({
         ...location,
         items: selected,
       })
@@ -103,7 +103,7 @@ export function useFileBrowserMutations({
   const moveMutation = useMutation({
     mutationFn: () => {
       requirePermission('move')
-      return moveLfmItems({
+      return moveItems({
         ...location,
         goToFolder: moveTarget,
         items: selected,

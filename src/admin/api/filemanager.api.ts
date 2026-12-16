@@ -19,14 +19,14 @@ export type {
 } from '../../api/types/admin/filemanager.js'
 import type { RegisterMediaInput, MediaPick } from '../../api/types/admin/media.js'
 import type { FileManagerDisk } from '../lib/filemanager/disks.js'
-import type { LfmItem, LfmItemsResponse, LfmType } from '../lib/filemanager/types.js'
+import type { FileManagerItem, FileManagerItemsResponse, FileManagerType } from '../lib/filemanager/types.js'
 
 interface StorageBrowser {
-  fetchLfmItems(params: BrowseParams): Promise<LfmItemsResponse>
+  fetchItems(params: BrowseParams): Promise<FileManagerItemsResponse>
 
   fetchDiskUsage?(disk: FileManagerDisk): Promise<FileManagerDiskUsage | null>
 
-  searchLfmItems?(input: FileManagerSearch): Promise<{ results: FileManagerSearchResult[]; hasMore: boolean }>
+  searchItems?(input: FileManagerSearch): Promise<{ results: FileManagerSearchResult[]; hasMore: boolean }>
 }
 
 interface StorageUpload {
@@ -36,20 +36,20 @@ interface StorageUpload {
     perFile?: boolean
   }
 
-  uploadLfmFiles(input: {
-    type: LfmType
+  uploadFiles(input: {
+    type: FileManagerType
     workingDir: string
     disk?: FileManagerDisk
     files: File[]
     signal?: AbortSignal
     conflict?: FileManagerConflictPolicy
     onProgress?: UploadProgressHandler
-  }): Promise<void | LfmItem[]>
+  }): Promise<void | FileManagerItem[]>
 }
 
 interface StorageZipExtraction {
   queueZipExtract?(input: {
-    type: LfmType
+    type: FileManagerType
     workingDir: string
     disk?: FileManagerDisk
     file: File
@@ -61,39 +61,39 @@ interface StorageZipExtraction {
 }
 
 interface StorageItemOperations {
-  createLfmFolder(input: {
-    type: LfmType
+  createFolder(input: {
+    type: FileManagerType
     workingDir: string
     disk?: FileManagerDisk
     name: string
   }): Promise<void>
 
-  renameLfmItem(input: {
-    type: LfmType
+  renameItem(input: {
+    type: FileManagerType
     workingDir: string
     disk?: FileManagerDisk
     file: string
     newName: string
   }): Promise<void>
 
-  deleteLfmItems(input: {
-    type: LfmType
+  deleteItems(input: {
+    type: FileManagerType
     workingDir: string
     disk?: FileManagerDisk
     items: string[]
   }): Promise<void>
 
-  moveLfmItems(input: {
-    type: LfmType
+  moveItems(input: {
+    type: FileManagerType
     workingDir: string
     disk?: FileManagerDisk
     goToFolder: string
     items: string[]
   }): Promise<void>
 
-  downloadLfmItems?(input: FileManagerItemSelection): Promise<{ url: string; filename: string }>
+  downloadItems?(input: FileManagerItemSelection): Promise<{ url: string; filename: string }>
 
-  copyLfmItems?(input: FileManagerItemSelection & {
+  copyItems?(input: FileManagerItemSelection & {
     destination: string
     conflict: FileManagerConflictPolicy
   }): Promise<void>

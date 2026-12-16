@@ -85,7 +85,7 @@ export function createDemoAdapter() {
   return {
     uploadCapabilities: { cancel: true, conflict: true, perFile: true },
 
-    async fetchLfmItems({ type, workingDir, keyword = '', sort, view = 'grid', page = 1 }) {
+    async fetchItems({ type, workingDir, keyword = '', sort, view = 'grid', page = 1 }) {
       const directory = normalize(workingDir)
       const items = [...entries]
         .filter(([path]) => parentOf(path) === directory)
@@ -100,7 +100,7 @@ export function createDemoAdapter() {
       }
     },
 
-    async uploadLfmFiles({ workingDir, files, onProgress, signal, conflict }) {
+    async uploadFiles({ workingDir, files, onProgress, signal, conflict }) {
       const directory = normalize(workingDir)
       ensureDirectory(directory)
       for (let percent = 0; percent < 100; percent += 20) {
@@ -121,7 +121,7 @@ export function createDemoAdapter() {
       return uploaded
     },
 
-    async createLfmFolder({ workingDir, name }) {
+    async createFolder({ workingDir, name }) {
       const directory = normalize(workingDir)
       ensureDirectory(directory)
       const path = join(directory, validName(name))
@@ -129,26 +129,26 @@ export function createDemoAdapter() {
       entries.set(path, record())
     },
 
-    async renameLfmItem({ workingDir, file, newName }) {
+    async renameItem({ workingDir, file, newName }) {
       const source = join(workingDir, validName(file))
       const target = join(workingDir, validName(newName))
       if (source !== target && entries.has(target)) throw new Error('This name already exists')
       relocate(source, target, 'skip', true)
     },
 
-    async moveLfmItems({ workingDir, goToFolder, items }) {
+    async moveItems({ workingDir, goToFolder, items }) {
       const destination = normalize(goToFolder)
       ensureDirectory(destination)
       for (const name of items) relocate(join(workingDir, validName(name)), join(destination, name), 'skip', true)
     },
 
-    async copyLfmItems({ workingDir, destination, items, conflict }) {
+    async copyItems({ workingDir, destination, items, conflict }) {
       const folder = normalize(destination)
       ensureDirectory(folder)
       for (const { name } of items) relocate(join(workingDir, validName(name)), join(folder, name), conflict, false)
     },
 
-    async deleteLfmItems({ workingDir, items }) {
+    async deleteItems({ workingDir, items }) {
       for (const name of items) {
         const path = join(workingDir, validName(name))
         const tree = subtree(path)
@@ -175,7 +175,7 @@ export function createDemoAdapter() {
       },
     },
 
-    async searchLfmItems(criteria) {
+    async searchItems(criteria) {
       const directory = normalize(criteria.workingDir)
       const results = [...entries]
         .filter(([path]) => criteria.recursive
@@ -202,7 +202,7 @@ export function createDemoAdapter() {
       }
     },
 
-    async downloadLfmItems({ workingDir, items }) {
+    async downloadItems({ workingDir, items }) {
       if (items.length === 1 && items[0].is_file) {
         return { filename: items[0].name, url: items[0].url }
       }

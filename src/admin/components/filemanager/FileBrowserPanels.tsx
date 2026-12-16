@@ -5,7 +5,7 @@ import gregorian from 'react-date-object/calendars/gregorian.js'
 import persianFa from 'react-date-object/locales/persian_fa.js'
 import gregorianEn from 'react-date-object/locales/gregorian_en.js'
 import { ArrowLeft, Trash2, Undo2, RefreshCw, CalendarDays, File, Folder, Search, X } from 'lucide-react'
-import type { LfmItem } from '../../lib/filemanager/types.js'
+import type { FileManagerItem } from '../../lib/filemanager/types.js'
 import { useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { skipToken, useMutation, useQuery } from '@tanstack/react-query'
 import type { FileManagerConflictPolicy, FileManagerSearch } from '../../../api/types/admin/filemanager.js'
@@ -41,16 +41,16 @@ export function FileBrowserExtraActions({ controller }: { controller: ExtraActio
 
   return (
     <div className="flex flex-wrap gap-2">
-      {adapter.searchLfmItems && canOperate('search') && (
+      {adapter.searchItems && canOperate('search') && (
         <Button size="sm" variant="outline" onClick={() => setPanel({ kind: 'search' })}>{t('advancedSearch')}</Button>
       )}
       {controller.mode === 'page' && adapter.trash && canOperate('trash') && (
         <Button size="sm" variant="outline" onClick={() => setPanel({ kind: 'trash' })}><Trash2 size={16} />{t('trash')}</Button>
       )}
-      {controller.mode === 'page' && selectedItems.length > 0 && adapter.copyLfmItems && canOperate('copy') && (
+      {controller.mode === 'page' && selectedItems.length > 0 && adapter.copyItems && canOperate('copy') && (
         <Button size="sm" variant="outline" onClick={() => setPanel({ kind: 'copy', items: selectedItems })}>{t('copyFiles')}</Button>
       )}
-      {adapter.downloadLfmItems && selectedItems.length > 1 && canOperate('download') && (
+      {adapter.downloadItems && selectedItems.length > 1 && canOperate('download') && (
         <Button size="sm" variant="outline" disabled={downloadMutation.isPending}
           onClick={() => downloadMutation.mutate(selectedItems)}>{t('downloadZip')}</Button>
       )}
@@ -121,7 +121,7 @@ export function FileBrowserPanels({ controller }: { controller: PanelsController
 
 function ItemDetails({ controller, item }: {
   controller: ItemDetailsController
-  item: LfmItem
+  item: FileManagerItem
 }) {
   const { t, locale } = useFileManagerConfig()
   const { disk, workingDir } = controller.currentLocation
@@ -156,8 +156,8 @@ function PanelError({ error }: { error: unknown }) {
   return error ? <p role="alert" className="text-sm text-destructive">{fileManagerErrorMessage(error, t('operationFailed'))}</p> : null
 }
 
-function CopyForm({ controller, items }: { controller: CopyController; items: LfmItem[] }) {
-  const { copyLfmItems } = useFileManagerAdapter()
+function CopyForm({ controller, items }: { controller: CopyController; items: FileManagerItem[] }) {
+  const { copyItems } = useFileManagerAdapter()
   const { t } = useFileManagerConfig()
   const [destination, setDestination] = useState(controller.currentLocation.workingDir || '/')
   const [conflict, setConflict] = useState<FileManagerConflictPolicy>('keepBoth')
@@ -166,7 +166,7 @@ function CopyForm({ controller, items }: { controller: CopyController; items: Lf
       controller.requirePermission('copy')
       const target = destination.trim()
       if (!controller.can('browse', target) || !controller.can('copy', target)) throw new Error(t('permissionDenied'))
-      if (copyLfmItems) await copyLfmItems({ ...controller.currentLocation, items, destination: target, conflict })
+      if (copyItems) await copyItems({ ...controller.currentLocation, items, destination: target, conflict })
     },
     onSuccess: () => {
       controller.setPanel(null)
@@ -194,7 +194,7 @@ function CopyForm({ controller, items }: { controller: CopyController; items: Lf
 const Calendar = picker.Calendar ?? (picker.default as unknown as typeof picker).Calendar
 
 function AdvancedSearch({ controller }: { controller: SearchController }) {
-  const { searchLfmItems } = useFileManagerAdapter()
+  const { searchItems } = useFileManagerAdapter()
   const { t, language, locale, searchCalendar, themeProps } = useFileManagerConfig()
   const [selectedSolar, setSolar] = useState<boolean>()
   const solar = searchCalendar === 'both'
@@ -210,8 +210,8 @@ function AdvancedSearch({ controller }: { controller: SearchController }) {
   const [criteria, setCriteria] = useState<FileManagerSearch | null>(null)
   const [invalid, setInvalid] = useState(false)
   const search = useQuery({
-    queryKey: ['admin-lfm', controller.currentLocation.disk, 'advanced-search', criteria],
-    queryFn: criteria && searchLfmItems ? () => searchLfmItems(criteria) : skipToken,
+    queryKey: ['file-manager', controller.currentLocation.disk, 'advanced-search', criteria],
+    queryFn: criteria && searchItems ? () => searchItems(criteria) : skipToken,
   })
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
@@ -402,7 +402,7 @@ export function TrashView({ controller }: { controller: TrashController }) {
   const [search, setSearch] = useState('')
   const location = controller.currentLocation
   const list = useQuery({
-    queryKey: ['admin-lfm', location.disk, 'trash', location.type, location.workingDir],
+    queryKey: ['file-manager', location.disk, 'trash', location.type, location.workingDir],
     queryFn: trash ? () => trash.list(location) : skipToken,
   })
   const restore = useMutation({
